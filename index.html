@@ -1,0 +1,2610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barwise History Museum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1a16; --paper:#f3ead6; --paper-2:#e8dcc0; --gold:#c9a24a; --gold-2:#e2c477;
+  --green:#22382f; --green-2:#2f4a3f; --red:#8e1f23; --muted:#6b6255; --line:rgba(29,26,22,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#141210;color:var(--ink);font-family:"Atkinson Hyperlegible",Verdana,sans-serif}
+#view{position:fixed;inset:0}
+#view canvas{display:block}
+.hidden{display:none !important}
+button{font:inherit;cursor:pointer}
+.display{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+
+/* Full screens */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.screen.dim{background:radial-gradient(ellipse at center,rgba(20,18,16,.55),rgba(20,18,16,.92))}
+.card{background:var(--paper);border:1px solid #b9a77f;box-shadow:0 0 0 6px rgba(201,162,74,.18),0 30px 80px rgba(0,0,0,.55);border-radius:6px;padding:34px 36px;width:100%;max-width:460px;text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.card h1{font-size:40px;line-height:1.05;margin:0 0 6px}
+.card h2{font-size:28px;margin:0 0 6px}
+.card p{margin:8px 0;line-height:1.45}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px 0}
+.btn{display:inline-block;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:4px;font-weight:700;letter-spacing:.02em}
+.btn:hover{background:#000}
+.btn.gold{background:var(--gold);border-color:#9c7b2e;color:#1d1a16}
+.btn.gold:hover{background:var(--gold-2)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:8px 14px;font-size:14px}
+.btn.block{display:block;width:100%}
+.link{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:14px}
+label.lbl{display:block;text-align:left;font-size:13px;font-weight:700;margin:14px 0 6px;color:#3a332a}
+input.inp,textarea.inp,select.inp{width:100%;padding:12px 14px;border:1px solid #b9a77f;border-radius:4px;background:#fffaf0;font:inherit;font-size:18px;color:var(--ink)}
+input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:26px;font-weight:700}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+
+/* Character creator */
+#creator{position:fixed;left:16px;top:16px;bottom:16px;width:340px;max-width:calc(100vw - 32px);z-index:20;overflow:auto}
+#creator .card{max-width:none;text-align:left;padding:24px}
+.opt-row{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.2);padding:0}
+.sw.on{outline:3px solid var(--ink);outline-offset:2px}
+.chip{border:1px solid #b9a77f;background:#fffaf0;border-radius:999px;padding:7px 13px;font-size:14px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#passport{position:absolute;left:16px;top:16px;background:rgba(243,234,214,.94);border:1px solid #b9a77f;border-radius:6px;padding:10px 14px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#passport .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stamps{display:flex;gap:8px}
+.stamp{width:44px;height:44px;border-radius:50%;border:2px dashed #a8987a;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.05;text-align:center;color:#a8987a;font-weight:700;padding:2px}
+.stamp.on{border:2px solid var(--red);color:var(--red);background:rgba(142,31,35,.08);transform:rotate(-8deg)}
+.stamp.pop{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(2) rotate(-20deg);opacity:0}60%{transform:scale(.9) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+#reflectBtn{margin-top:8px;font-size:13px}
+#roomtag{position:absolute;right:16px;top:16px;background:rgba(20,18,16,.78);color:var(--paper);border:1px solid rgba(201,162,74,.5);border-radius:6px;padding:8px 12px;font-size:13px;pointer-events:auto}
+#roomtag b{color:var(--gold-2);letter-spacing:.15em}
+#prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,18,16,.88);color:var(--paper);border:1px solid var(--gold);padding:12px 20px;border-radius:999px;font-size:17px;white-space:nowrap}
+#prompt kbd{background:var(--gold);color:var(--ink);border-radius:4px;padding:2px 9px;font-weight:700;margin-right:8px;font-family:inherit}
+#help{position:absolute;left:16px;bottom:16px;color:rgba(243,234,214,.8);font-size:13px;background:rgba(20,18,16,.6);padding:8px 12px;border-radius:6px}
+#frozen{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:var(--red);color:#fff;padding:12px 24px;border-radius:6px;font-weight:700;font-size:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#preview{position:absolute;right:16px;bottom:16px;background:var(--gold);color:var(--ink);padding:6px 12px;border-radius:4px;font-size:12px;font-weight:700}
+#emotes{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto;background:rgba(20,18,16,.72);padding:6px;border-radius:10px;border:1px solid rgba(201,162,74,.4)}
+#emotes button{position:relative;width:46px;height:46px;border-radius:8px;border:1px solid rgba(243,234,214,.25);background:rgba(243,234,214,.08);font-size:24px;line-height:1;padding:0}
+#emotes button:hover{background:rgba(243,234,214,.2)}
+#emotes button.off{opacity:.35}
+#emotes button span{position:absolute;right:3px;bottom:2px;font-size:10px;color:var(--gold-2);font-family:"Atkinson Hyperlegible",sans-serif;font-weight:700}
+#help{bottom:78px !important}
+#caption{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));background:rgba(20,18,16,.86);color:#f3ead6;border:1px solid rgba(201,162,74,.6);border-radius:8px;padding:12px 18px;font-size:17px;line-height:1.45;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#caption .when{color:var(--gold-2);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px;font-weight:700}
+#snd{position:absolute;right:16px;top:58px;pointer-events:auto;background:rgba(20,18,16,.78);color:var(--paper);border:1px solid rgba(201,162,74,.5);border-radius:6px;padding:6px 10px;font-size:13px}
+#toast{position:fixed;left:50%;top:190px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:6px;z-index:40;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+
+/* Exhibit modal */
+#modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,9,8,.6)}
+#modal .sheet{background:var(--paper);width:100%;max-width:680px;max-height:calc(100vh - 32px);overflow:auto;border-radius:6px;border:1px solid #b9a77f;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#modal .head{background:var(--green);color:var(--paper);padding:20px 28px;border-bottom:3px solid var(--gold);position:relative}
+#modal .head h2{font-size:34px;margin:2px 0 0}
+#modal .head .eyebrow{color:var(--gold-2)}
+#modal .x{position:absolute;right:14px;top:12px;background:none;border:none;color:var(--paper);font-size:28px;line-height:1}
+#modal .body{padding:22px 28px 26px}
+#modal .body p{font-size:17px;line-height:1.55;margin:0 0 12px}
+.q{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.q h3{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.q .prompt{font-weight:700;font-size:17px;margin-bottom:10px}
+.ans{display:block;width:100%;text-align:left;border:1px solid #b9a77f;background:#fffaf0;border-radius:4px;padding:11px 14px;margin:7px 0;font-size:16px;color:var(--ink)}
+.ans:hover{border-color:var(--ink)}
+.ans.wrong{border-color:var(--red);background:#f6dcdc;animation:shake .35s}
+.ans.right{border-color:#2d6a3e;background:#dbefdc}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{font-size:15px;margin-top:8px;min-height:22px}
+.got{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700;color:var(--red)}
+.bigstamp{width:62px;height:62px;border:3px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);font-family:"IM Fell English",serif;font-size:13px;text-align:center;line-height:1.05}
+
+/* Teacher panel */
+#host{position:fixed;right:16px;top:64px;bottom:16px;width:300px;max-width:calc(100vw - 32px);z-index:15;display:flex;flex-direction:column;background:rgba(243,234,214,.96);border:1px solid #b9a77f;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#host .top{padding:14px 16px;border-bottom:1px solid var(--line);text-align:center}
+#host .code{font-size:40px;font-weight:700;letter-spacing:.25em;margin:2px 0}
+#host .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#host .ctl .btn{padding:10px 8px;font-size:14px}
+#host .ctl .wide{grid-column:1/3}
+#host .list{flex:1;overflow:auto;padding:6px 10px}
+.st{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px}
+.st .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#cfc3a6;display:block}
+.dots i.on{background:var(--red)}
+.st .rm{background:none;border:1px solid #b9a77f;border-radius:4px;font-size:12px;padding:3px 7px;color:var(--muted)}
+.st .rf{font-size:12px;color:#2d6a3e;font-weight:700}
+#host .hide{position:absolute;left:-34px;top:10px;width:30px;height:30px;border-radius:4px;border:1px solid #b9a77f;background:var(--paper)}
+#host.collapsed{transform:translateX(calc(100% + 16px))}
+#host{transition:transform .25s ease}
+.refl{border-bottom:1px solid var(--line);padding:12px 0}
+.refl b{display:block;margin-bottom:4px}
+@media (max-width:700px){#creator{top:auto;height:52vh}#host{top:auto;height:55vh}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<!-- Title -->
+<div id="s-title" class="screen dim">
+  <div class="card">
+    <p class="eyebrow">Barwise Middle School</p>
+    <h1 class="display">History Museum</h1>
+    <p class="display" style="font-size:20px;font-style:italic;color:var(--muted)">Walk through history with your class</p>
+    <div class="rule"></div>
+    <label class="lbl" for="j-code">Tour code</label>
+    <input id="j-code" class="inp code" maxlength="4" autocomplete="off" placeholder="ABCD">
+    <label class="lbl" for="j-name">First name + last initial</label>
+    <input id="j-name" class="inp" maxlength="16" autocomplete="off" placeholder="Maria G.">
+    <div class="err" id="j-err"></div>
+    <button class="btn gold block" id="j-go" style="margin-top:6px">Make my character</button>
+    <button class="link" id="t-open">I'm the teacher</button>
+  </div>
+</div>
+
+<!-- Teacher sign in -->
+<div id="s-teacher" class="screen dim hidden">
+  <div class="card">
+    <p class="eyebrow">Teachers only</p>
+    <h2 class="display">Lead a tour</h2>
+    <label class="lbl" for="t-pass">Passcode</label>
+    <input id="t-pass" class="inp" type="password" autocomplete="off">
+    <label class="lbl" for="t-name">Name students will see</label>
+    <input id="t-name" class="inp" maxlength="16" autocomplete="off" value="Teacher">
+    <label class="lbl" for="t-gal">Gallery</label>
+    <select id="t-gal" class="inp"></select>
+    <div class="err" id="t-err"></div>
+    <button class="btn gold block" id="t-go" style="margin-top:6px">Start a new tour</button>
+    <button class="link" id="t-back">Back</button>
+  </div>
+</div>
+
+<!-- Character creator -->
+<div id="creator" class="hidden">
+  <div class="card">
+    <p class="eyebrow">Museum visitor</p>
+    <h2 class="display" style="margin:0 0 4px">Make your character</h2>
+    <div id="cr-opts"></div>
+    <div class="err" id="cr-err"></div>
+    <button class="btn gold block" id="cr-go" style="margin-top:14px">Enter the museum</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="passport">
+    <div class="t">Museum passport</div>
+    <div class="stamps" id="stamps"></div>
+    <button class="btn small hidden" id="reflectBtn">Final question</button>
+  </div>
+  <div id="roomtag">Tour <b id="rt-code">----</b> · <span id="rt-count">1</span> here</div>
+  <div id="caption" class="hidden"></div>
+  <button id="snd" class="hidden">Sound: on</button>
+  <div id="prompt" class="hidden"></div>
+  <div id="frozen" class="hidden">Frozen. Eyes on your teacher.</div>
+  <div id="emotes"></div>
+  <div id="help">WASD to walk · arrows to look · E to explore · 1–6 for emotes</div>
+  <div id="preview" class="hidden">Preview mode · not connected</div>
+</div>
+
+<!-- Teacher panel -->
+<div id="host" class="hidden">
+  <button class="hide" id="h-hide" title="Hide panel">›</button>
+  <div class="top">
+    <p class="eyebrow" style="margin:0">Join code</p>
+    <div class="code" id="h-code">----</div>
+    <div style="font-size:13px;color:var(--muted)" id="h-count">0 students</div>
+  </div>
+  <div style="padding:10px 16px 0"><label class="lbl" for="h-gal" style="margin:0 0 6px">Gallery (moves everyone)</label><select id="h-gal" class="inp" style="font-size:15px;padding:8px 10px"></select></div>
+  <div id="h-show" class="hidden" style="padding:10px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button class="btn gold" id="h-storm" style="grid-column:1/3">Start the storm</button>
+    <button class="btn ghost small" id="h-after">Skip to aftermath</button>
+    <button class="btn ghost small" id="h-reset">Reset street</button>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="h-freeze">Freeze room</button>
+    <button class="btn gold" id="h-gather">Bring all to me</button>
+    <button class="btn ghost" id="h-refl">Final answers</button>
+    <button class="btn ghost" id="h-end">End tour</button>
+  </div>
+  <div class="list" id="h-list"></div>
+</div>
+
+<!-- Exhibit / message modal -->
+<div id="modal" class="hidden"><div class="sheet" id="m-sheet"></div></div>
+
+<!-- End / kicked -->
+<div id="s-end" class="screen dim hidden">
+  <div class="card">
+    <p class="eyebrow">Barwise History Museum</p>
+    <h2 class="display" id="e-title">The tour is over</h2>
+    <p id="e-text">Thanks for visiting!</p>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ================= CONFIG ================= */
+const CFG = {
+  url: "https://rxfqfesserehcxaxbdzy.supabase.co",
+  key: "sb_publishable_9oesNaSc0AStEOJL0sLwLA_tXCbrN3s",
+  teacherPass: "texas1836",
+  sendEvery: 300,     // ms between position updates while moving
+  pollEvery: 500,     // ms between checks for other players
+  roomEvery: 1200,    // ms between checks for teacher controls
+  heartbeat: 5000,    // ms between "still here" pings when standing still
+  staleAfter: 16000   // hide a player after this long with no update
+};
+if (window.MUSEUM_API) CFG.url = window.MUSEUM_API;
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(sessionStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function toast(msg, ms){
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), ms || 2600);
+}
+function uid(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === "x" ? r : (r&3|8)).toString(16); });
+}
+const BAD = /(fuck|shit|bitch|dick|cock|pussy|nigg|fag|cunt|slut|whore|porn|sex|ass(hole)?$|^ass|hitler|nazi|kkk|penis|vagina|boob|retard)/i;
+function cleanName(s){ return (s||"").replace(/[^A-Za-z .'-]/g,"").replace(/\s+/g," ").trim().slice(0,16); }
+
+/* ================= EXHIBIT CONTENT ================= */
+const EX_COTTON = [
+  { id:"cotton", n:1, short:"King Cotton", title:"King Cotton", stamp:"KING\nCOTTON",
+    p:[
+      "Cotton was the most important crop in Texas before the Civil War. Rich soil along the Brazos, Colorado, and Trinity rivers and in East Texas was perfect for growing it, and factories in the northern United States and Great Britain wanted all the cotton they could buy.",
+      "The machine behind these ropes is a cotton gin. It pulled the seeds out of raw cotton much faster than people could by hand. Cleaned cotton was pressed into heavy bales, hauled by wagon and steamboat, and shipped out through ports like Galveston.",
+      "Texas grew about 58,000 bales of cotton in 1850. By 1860 it grew more than 431,000 bales, over seven times as much."
+    ],
+    q:{ prompt:"Why did Texas cotton production grow so fast in the 1850s?",
+      a:["Farmers had good land and could sell cotton to factories for a profit.",
+         "The U.S. government ordered every Texas farmer to grow cotton.",
+         "Cotton was the only plant that could grow in Texas soil.",
+         "Texans grew cotton mostly to make their own clothes."],
+      c:0, why:"Good land plus buyers willing to pay made cotton a money-maker." } },
+  { id:"free", n:2, short:"Free Enterprise", title:"Free Enterprise", stamp:"FREE\nENTER-\nPRISE",
+    p:[
+      "Free enterprise is an economic system where people can own property and businesses, decide what to make or sell, set their own prices, and keep the profits they earn. Businesses compete with each other for customers.",
+      "After Texas became a state in 1845, settlers poured in looking for cheap land and a chance to make money. Texans opened general stores, sawmills, cotton gins, blacksmith shops, newspapers, and steamboat companies. Ranchers drove herds of cattle to markets in Louisiana and Missouri.",
+      "The chance to earn money is called the profit motive. It pushed many Texans to take risks and start new businesses."
+    ],
+    q:{ prompt:"Which of these is the best example of free enterprise?",
+      a:["A merchant opens a store in Galveston and decides what to sell and how much to charge.",
+         "The government tells a farmer exactly what to plant and who to sell it to.",
+         "A family grows only enough food to feed themselves.",
+         "A town splits all of its crops equally, no matter who grew them."],
+      c:0, why:"In free enterprise, owners make their own choices about what to sell and what to charge." } },
+  { id:"economy", n:3, short:"Changing Economy", title:"A Changing Economy", stamp:"NEW\nECON-\nOMY",
+    p:[
+      "When Texas first became a state, most families were subsistence farmers. They grew corn, raised hogs, and made most of what they needed themselves. As Texas grew, more farmers switched to cash crops, which are crops grown to sell for money. Cotton was the biggest cash crop, and sugarcane grew along the coast near the Brazos River.",
+      "Getting crops to market was hard. Texas had few good roads, so farmers hauled goods in slow ox-drawn wagons or loaded them onto steamboats on rivers like the Brazos and Buffalo Bayou.",
+      "In 1853 the first railroad in Texas, the Buffalo Bayou, Brazos and Colorado Railway, began running near Houston. Trains were faster than wagons, but by 1860 Texas still had only about 400 miles of track."
+    ],
+    q:{ prompt:"A farmer in 1855 stops growing only corn for his family and plants 40 acres of cotton to sell. What change does this show?",
+      a:["Moving from subsistence farming to growing a cash crop",
+         "Moving from free enterprise to government control",
+         "Moving from cotton farming to cattle ranching",
+         "Moving from railroads back to steamboats"],
+      c:0, why:"Growing food for your family is subsistence farming. Growing a crop to sell is a cash crop." } },
+  { id:"slavery", n:4, short:"Slavery in Texas", title:"Slavery in Texas", stamp:"SLAVERY\nIN\nTEXAS",
+    p:[
+      "The cotton boom was built on slavery. Enslaved African Americans did most of the hard labor on Texas cotton and sugar plantations: clearing land, planting, picking, and ginning cotton from sunup to sundown, without pay.",
+      "Enslaved people were treated as property. They could be bought and sold, and families could be split apart at slave auctions. The law gave them almost no rights, and enslavers could punish them harshly.",
+      "As cotton farming spread, so did slavery. In 1850 there were about 58,000 enslaved people in Texas. By 1860 there were about 182,000, nearly one out of every three people in the state. Only about one in four Texas families enslaved people, but slavery shaped the economy of the whole state."
+    ],
+    q:{ prompt:"Why did the number of enslaved people in Texas more than triple between 1850 and 1860?",
+      a:["Planters growing more cotton forced more enslaved people to work their land.",
+         "Texas passed a law requiring every family to own enslaved people.",
+         "Enslaved people chose to move to Texas looking for jobs.",
+         "Mexico sent workers to Texas after the Mexican-American War."],
+      c:0, why:"More cotton meant enslavers brought and bought more people to do the forced labor." } },
+  { id:"resist", n:5, short:"Resistance", title:"Resistance and Survival", stamp:"RESIST-\nANCE",
+    p:[
+      "Enslaved people found many ways to resist. Some worked slowly on purpose, broke tools, or pretended to be sick. Some secretly learned to read. Families held on to each other, and communities kept their faith, music, and stories alive, often gathering in secret.",
+      "Some people risked everything to escape. Many fled south instead of north, because Mexico had outlawed slavery in 1829 and would not send them back. Thousands of freedom seekers from Texas crossed the Rio Grande into Mexico before the Civil War.",
+      "Escaping was dangerous. Slave patrols watched the roads, and people caught running away faced brutal punishment. Their courage shows that enslaved Texans fought for their freedom however they could."
+    ],
+    q:{ prompt:"Why did many people escaping slavery in Texas head south to Mexico?",
+      a:["Mexico had outlawed slavery and would not send them back.",
+         "Mexico paid people to move there and work on farms.",
+         "The roads going north were closed by the U.S. Army.",
+         "Mexico was part of the United States at the time."],
+      c:0, why:"Mexico outlawed slavery in 1829, so freedom seekers who crossed the Rio Grande could stay free." } }
+];
+const REFLECT_COTTON = "Texas in the 1850s was a land of free enterprise, but its economy was also built on slavery. How can both of those be true at the same time? Use at least one fact from the museum.";
+const EX_FORDS = [
+  { id:"night", n:1, short:"April 14", title:"A Night at the Theater", stamp:"APRIL\n14,\n1865",
+    p:[
+      "On the evening of Friday, April 14, 1865, President Abraham Lincoln and his wife, Mary Todd Lincoln, came here to Ford's Theatre in Washington, D.C., to see a popular comedy called Our American Cousin. Their guests were Major Henry Rathbone and his fiancée, Clara Harris.",
+      "It was supposed to be a night of celebration. Just five days earlier, Confederate General Robert E. Lee had surrendered to Union General Ulysses S. Grant at Appomattox Court House in Virginia. After four long years, the Civil War was almost over.",
+      "When the Lincolns arrived, the actors stopped the play, the orchestra played \"Hail to the Chief,\" and about 1,700 people in the audience stood and cheered. The president took his seat in a box decorated with flags, overlooking the stage."
+    ],
+    q:{ prompt:"Why were so many people in a mood to celebrate on April 14, 1865?",
+      a:["Lee had surrendered, and the Civil War was almost over.",
+         "Lincoln had just been elected president for the first time.",
+         "Texas had just been annexed by the United States.",
+         "The play was free for everyone that night."],
+      c:0, why:"Lee surrendered at Appomattox on April 9, 1865, five days before Lincoln came to the theater." } },
+  { id:"texas", n:2, short:"Lincoln & Texas", title:"Lincoln and Texas", stamp:"LINCOLN\n&\nTEXAS",
+    p:[
+      "Abraham Lincoln was elected president in November 1860. His Republican Party wanted to stop slavery from spreading into the western territories. Lincoln's name was not even on the ballot in Texas, and he won the election without winning a single Southern state.",
+      "Many white Texans feared that Lincoln would end slavery, which the cotton economy depended on. In early 1861, a convention in Austin voted for Texas to secede, or leave the United States. Texas voters approved secession in February 1861, and Texas joined the Confederate States of America.",
+      "Governor Sam Houston, the hero of San Jacinto, warned that secession would lead to a terrible war. When he refused to swear loyalty to the Confederacy, he was removed from office in March 1861."
+    ],
+    q:{ prompt:"Why did Texas leave the United States after Lincoln was elected?",
+      a:["Many white Texans feared Lincoln would end slavery, which the cotton economy depended on.",
+         "Lincoln had promised to give Texas back to Mexico.",
+         "Sam Houston led the movement for Texas to secede.",
+         "Lincoln moved the U.S. capital away from Texas."],
+      c:0, why:"Secession was about protecting slavery, and Sam Houston actually opposed it." } },
+  { id:"emanc", n:3, short:"Emancipation", title:"The Emancipation Proclamation", stamp:"FREE-\nDOM",
+    p:[
+      "On January 1, 1863, in the middle of the Civil War, Lincoln issued the Emancipation Proclamation. It declared that enslaved people in the states fighting against the Union, including Texas, were free.",
+      "But an order is only words on paper until someone enforces it. Texas was part of the Confederacy, and few Union soldiers reached Texas during the war. Enslavers in Texas ignored the order, and some even moved enslaved people to Texas from other Southern states to keep them away from the Union army.",
+      "Lincoln knew the proclamation was not enough. He pushed Congress to pass the 13th Amendment, which ended slavery everywhere in the United States. Congress passed it in January 1865, but Lincoln did not live to see it become law in December 1865."
+    ],
+    q:{ prompt:"Why didn't the Emancipation Proclamation free enslaved people in Texas right away?",
+      a:["Texas was in the Confederacy, and there were few Union soldiers there to enforce it.",
+         "It only applied to the Northern states.",
+         "Texas had already ended slavery before 1863.",
+         "Lincoln left Texas out of the proclamation on purpose."],
+      c:0, why:"Freedom depended on the Union army being there to enforce it, and the army didn't reach most of Texas until 1865." } },
+  { id:"box", n:4, short:"The Box", title:"The Presidential Box", stamp:"THE\nBOX",
+    p:[
+      "Look up at the box decorated with flags beside the stage. That is where the Lincolns sat. Around 10:15 p.m., during the third act of the play, John Wilkes Booth slipped into the box. Booth was a well-known actor who supported the Confederacy and was furious that the South had lost the war.",
+      "Booth shot President Lincoln in the back of the head. Then he jumped from the box to the stage, about 12 feet below, and landed hard, hurting his leg. He shouted \"Sic semper tyrannis,\" Latin for \"Thus always to tyrants,\" and escaped out the back door on a waiting horse.",
+      "Soldiers carried Lincoln across the street to a boarding house called the Petersen House. Doctors could not save him. Abraham Lincoln died the next morning, April 15, 1865, at 7:22 a.m. He was the first U.S. president to be assassinated."
+    ],
+    q:{ prompt:"Why did John Wilkes Booth attack President Lincoln?",
+      a:["He supported the Confederacy and was angry that the South lost the war.",
+         "He wanted to become president himself.",
+         "Lincoln had kicked him out of the play.",
+         "He was a Union soldier who wanted the war to keep going."],
+      c:0, why:"Booth was a Confederate sympathizer who blamed Lincoln for the South's defeat." } },
+  { id:"june", n:5, short:"Juneteenth", title:"Freedom Comes to Texas", stamp:"JUNE-\nTEENTH",
+    p:[
+      "After Lincoln died, Vice President Andrew Johnson became president. Soldiers tracked John Wilkes Booth to a barn in Virginia on April 26, 1865, where he was shot and killed.",
+      "Even after the war ended, many enslaved Texans still had not been told they were free. On June 19, 1865, Union General Gordon Granger arrived in Galveston and announced General Order No. 3, declaring that all enslaved people in Texas were free. That was two months after Lincoln's death and two and a half years after the Emancipation Proclamation.",
+      "Freed Texans celebrated, and they kept celebrating every June 19th. The day became known as Juneteenth. It started right here in Texas, became an official Texas state holiday in 1980, and became a national holiday in 2021."
+    ],
+    q:{ prompt:"What happened in Galveston on June 19, 1865?",
+      a:["General Granger announced that all enslaved people in Texas were free.",
+         "Lincoln gave a speech celebrating the end of the war.",
+         "Texas voted to leave the United States.",
+         "John Wilkes Booth was captured."],
+      c:0, why:"General Order No. 3 brought the news of freedom to Texas. That's the start of Juneteenth." } }
+];
+const EX_GALV = [
+  { id:"island", n:1, short:"Island City", title:"The Island City", stamp:"ISLAND\nCITY",
+    p:[
+      "In 1900, Galveston was one of the largest and wealthiest cities in Texas, with about 37,000 people. Its harbor was the busiest port in Texas, and ships carried Texas cotton from Galveston to factories around the world.",
+      "The Strand, Galveston's main business street, had so many banks and businesses that people called it the \"Wall Street of the Southwest.\" The city had electric streetcars, grand hotels, and beautiful homes like the ones on this street.",
+      "But Galveston is a barrier island, a long, narrow strip of sand in the Gulf of Mexico. In 1900, its highest point was less than 9 feet above sea level, and nothing protected it from the sea."
+    ],
+    q:{ prompt:"Why was Galveston in so much danger from a hurricane?",
+      a:["It was a low, flat island with nothing to protect it from the sea.",
+         "It was built on the side of a mountain.",
+         "It was too far from the Gulf to get warnings.",
+         "Most of its buildings were made of glass."],
+      c:0, why:"The whole island sat less than 9 feet above the sea, and there was no seawall yet." } },
+  { id:"warn", n:2, short:"Warnings", title:"Warning Signs", stamp:"WARN-\nINGS",
+    p:[
+      "In 1900, there were no satellites, no radar, and no radios. Forecasters tracked storms using reports sent by telegraph from ships and weather stations. Once a storm moved out over the open Gulf, almost no one could see it coming.",
+      "The U.S. Weather Bureau believed the storm would turn and miss Texas. Forecasters in Cuba thought it was heading west toward the Gulf Coast, but the U.S. Weather Bureau did not trust them.",
+      "Isaac Cline, the head of Galveston's weather office, later wrote that he went along the beach on September 8 warning people to move to higher ground. Some historians question his story. Either way, most people had no idea how dangerous the storm was until it was too late."
+    ],
+    q:{ prompt:"Why didn't the people of Galveston get much warning about the hurricane?",
+      a:["There was no radar or radio, and U.S. forecasters thought the storm would miss Texas.",
+         "The mayor kept the storm a secret.",
+         "The hurricane formed right on top of the island.",
+         "There were no telegraphs in 1900."],
+      c:0, why:"Forecasters had only telegraph reports, and the Weather Bureau guessed wrong about where the storm was going." } },
+  { id:"storm", n:3, short:"The Storm", title:"The Great Storm", stamp:"THE\nSTORM",
+    p:[
+      "On September 8, 1900, a hurricane with winds estimated at more than 130 miles per hour slammed into Galveston. The worst damage came from the storm surge, a wall of seawater pushed onto land by the wind. The surge rose more than 15 feet and covered the entire island.",
+      "The water knocked houses off their foundations, and the wreckage smashed into the next row of buildings like a battering ram. The bridges to the mainland were destroyed and the telegraph lines went down, so Galveston was cut off from the world.",
+      "At least 6,000 people on the island died, and some estimates are much higher. About 3,600 homes were destroyed. It is still the deadliest natural disaster in United States history."
+    ],
+    q:{ prompt:"What caused most of the destruction in Galveston?",
+      a:["The storm surge, seawater more than 15 feet deep that flooded the island",
+         "A fire that started downtown and spread",
+         "An earthquake under the Gulf of Mexico",
+         "Snow and ice that collapsed the roofs"],
+      c:0, why:"The surge flooded the whole island and knocked houses off their foundations." } },
+  { id:"rebuild", n:4, short:"Rebuilding", title:"Raising the City", stamp:"SEA-\nWALL",
+    p:[
+      "Galveston decided to fight back against the sea. From 1902 to 1904, workers built a concrete seawall 17 feet tall and about 3 miles long along the Gulf side of the island. Later it was made much longer.",
+      "Then the city did something amazing: it raised itself. Workers jacked up more than 2,000 buildings and pumped sand from the bottom of the bay underneath them. Even St. Patrick's Church, which weighed about 3,000 tons, was lifted. Parts of the city were raised as much as 17 feet.",
+      "In 1915, another powerful hurricane hit Galveston. The seawall held, and far fewer people died."
+    ],
+    q:{ prompt:"How did Galveston protect itself from future hurricanes?",
+      a:["It built a 17-foot seawall and raised the ground level of the city.",
+         "It moved the whole city to Houston.",
+         "It built a giant dome over the island.",
+         "It dug a canal to drain the Gulf of Mexico."],
+      c:0, why:"The seawall and the grade raising worked. The 1915 hurricane was far less deadly." } },
+  { id:"govt", n:5, short:"New Government", title:"A New Kind of Government", stamp:"NEW\nGOV'T",
+    p:[
+      "After the storm, Galveston's old city government could not handle the huge job of rebuilding. In 1901, the Texas Legislature allowed Galveston to try something new: the commission form of government.",
+      "Instead of a mayor and a large city council, Galveston was run by five commissioners. Each one was in charge of one part of the city, such as police and fire, water and sewers, streets, or money.",
+      "The plan worked so well that hundreds of cities across the United States copied it during the Progressive Era. Meanwhile, many businesses moved inland. After the Houston Ship Channel opened in 1914, Houston became the biggest port in Texas."
+    ],
+    q:{ prompt:"What was new about Galveston's commission government?",
+      a:["Five commissioners each ran one part of the city, like police or streets.",
+         "The governor of Texas ran the city himself.",
+         "The city had no leaders at all for ten years.",
+         "The U.S. Army ran the city permanently."],
+      c:0, why:"Each commissioner ran one department, and hundreds of cities copied the idea." } }
+];
+const REFLECT_GALV = "Before 1900, Galveston was one of the richest cities in Texas. How did the hurricane change the future of Galveston and the rest of Texas? Use at least one fact from the museum.";
+const EX_EUROPE = [
+  { id:"arrive", n:1, short:"Arriving", title:"Coming to Texas", stamp:"NEW\nARRIVALS",
+    p:[
+      "In the 1840s and 1850s, thousands of immigrants from Europe sailed across the Atlantic Ocean to Texas. Many German families landed right here at Indianola, which they called Karlshafen, on Matagorda Bay. From the coast they traveled inland by wagon or on foot.",
+      "Some immigrants came for political or religious freedom, but most came for economic reasons. Texas had huge amounts of cheap land, and newcomers hoped to own farms and build better lives than they could in Europe.",
+      "Look at the colors on the floor. Each color shows where a different group settled between 1820 and 1860. Immigrants often settled near people from their home country so they could share their language, churches, and traditions."
+    ],
+    q:{ prompt:"Why did most European immigrants come to Texas?",
+      a:["For economic reasons, like cheap land and the chance for a better life",
+         "Because Texas paid them to fight in the Texas Revolution",
+         "To search for gold in the mountains of West Texas",
+         "Because the U.S. government forced them to move"],
+      c:0, why:"Some came for freedom, but most came for land and economic opportunity." } },
+  { id:"german", n:2, short:"Germans", title:"German Hill Country", stamp:"GERMAN\nTEXAS",
+    p:[
+      "Germans were the largest group of European immigrants in Texas. A society of German nobles called the Adelsverein helped bring thousands of settlers. Prince Carl of Solms-Braunfels founded New Braunfels in 1845, and John O. Meusebach founded Fredericksburg in 1846.",
+      "You can see German influence in Texas place names like New Braunfels, Boerne, and Fredericksburg. The model behind the ropes is the Vereins-Kirche, an eight-sided building in Fredericksburg that settlers used as a church, a school, and a meeting hall. Many German settlers were Lutherans.",
+      "Germans also brought the waltz and foods many Texans still love, like bratwurst, pretzels, and sauerkraut. Texans celebrate German culture every year at festivals such as Oktoberfest and Wurstfest in New Braunfels."
+    ],
+    q:{ prompt:"Which of these is an example of German influence in Texas today?",
+      a:["The town of Fredericksburg and the Wurstfest festival",
+         "Kolaches and polka music",
+         "The town of San Patricio",
+         "The Alamo in San Antonio"],
+      c:0, why:"Fredericksburg and Wurstfest are German. Kolaches and polka came with the Czechs, and San Patricio is Irish." } },
+  { id:"czech", n:3, short:"Czechs", title:"Czech Texas", stamp:"CZECH\nTEXAS",
+    p:[
+      "Czech immigrants began arriving in Texas in the 1850s. Many settled on farmland in Fayette County and nearby counties, between Austin and Houston, in small towns like Praha and Fayetteville.",
+      "Czechs brought kolaches, the fruit-filled pastries sold in bakeries and donut shops all over Texas today. They also brought polka music and dancing, folk songs, and brass horns. Many Czech communities built dance halls that still hold polkas.",
+      "Germans and Czechs are both credited with bringing the accordion to Texas. Mexican American musicians in South Texas made it their own, and today the accordion is a big part of the sound of Tejano and conjunto music."
+    ],
+    q:{ prompt:"Which instrument did German and Czech immigrants bring that became part of Tejano music?",
+      a:["The accordion", "The banjo", "The bagpipes", "The piano"],
+      c:0, why:"The accordion came with German and Czech immigrants and became central to Tejano and conjunto music." } },
+  { id:"polish", n:4, short:"Poles & French", title:"Panna Maria and Castroville", stamp:"POLISH\n&\nFRENCH",
+    p:[
+      "In 1854, about 100 Polish families from the region of Silesia arrived in Texas with Father Leopold Moczygemba. They founded Panna Maria, the oldest permanent Polish settlement in the United States.",
+      "Life was hard at first. The settlers faced drought, snakes, and shortages of food and shelter. But they stayed, farmed the land, and built a Catholic church at the center of their town.",
+      "Not far away, Henri Castro brought settlers from the Alsace region of France and founded Castroville in 1844. Its old stone houses still look like a village in Europe. Find the small purple area on the map west of San Antonio."
+    ],
+    q:{ prompt:"Why is Panna Maria important in history?",
+      a:["It is the oldest permanent Polish settlement in the United States.",
+         "It was the first capital of the Republic of Texas.",
+         "It is where the Battle of San Jacinto was fought.",
+         "It was founded by Irish immigrants escaping the famine."],
+      c:0, why:"Silesian Poles founded Panna Maria in 1854, and it's still there today." } },
+  { id:"irish", n:5, short:"Irish", title:"The Irish in Texas", stamp:"IRISH\nTEXAS",
+    p:[
+      "Irish settlers came to Texas even before Texas independence. During the Mexican era, empresarios brought Irish Catholic families to the Gulf Coast, where they founded San Patricio and Refugio between 1829 and 1834.",
+      "Many more Irish came after 1845, when a disease destroyed Ireland's potato crop. During the Great Famine, about one million people in Ireland died and more than a million left the country. Some of them made their way to southeast Texas, especially Galveston and Houston.",
+      "Irish Texans fought at San Jacinto, worked on docks and railroads, and helped build Texas cities. The town of San Patricio is named for St. Patrick, the patron saint of Ireland."
+    ],
+    q:{ prompt:"Why did so many people leave Ireland in the late 1840s?",
+      a:["A potato famine left people starving.",
+         "Texas soldiers invaded Ireland.",
+         "They wanted to work in Texas oil fields.",
+         "Ireland ran out of land for cotton."],
+      c:0, why:"The potato famine pushed millions of Irish people to leave, and some settled in southeast Texas." } }
+];
+const REFLECT_EUROPE = "Choose one immigrant group from the museum. Why did they come to Texas, and how do they still shape Texas today? Use evidence from at least one exhibit.";
+const REFLECT_FORDS = "Lincoln issued the Emancipation Proclamation in 1863, but enslaved Texans were not told they were free until June 19, 1865. Why did it take so long for freedom to reach Texas? Use at least one fact from the museum.";
+
+/* ================= ROOM LAYOUT ================= */
+const PR = 0.4;
+const SPOTS_COTTON = {
+  cotton:  { panel:null, marker:[0, 6.7] },
+  free:    { panel:[-17.9, -1, Math.PI/2],  marker:[-15.4, -1] },
+  economy: { panel:[17.9, -1, -Math.PI/2],  marker:[15.4, -1] },
+  slavery: { panel:[-7, -13.9, 0],          marker:[-7, -11.4] },
+  resist:  { panel:[7, -13.9, 0],           marker:[7, -11.4] }
+};
+const BLOCKS_COTTON = [
+  { x0:-5.45, x1:5.45, z0:-4.45, z1:4.45 },   // roped exhibit
+  { x0:-0.45, x1:0.45, z0:4.75, z1:5.75 },    // placard lectern
+  { x0:-11, x1:-7, z0:7.6, z1:8.4 },          // bench
+  { x0:7, x1:11, z0:7.6, z1:8.4 }             // bench
+];
+const SPOTS_FORDS = {
+  night: { stand:[0, -8.9, 0],                 marker:[0, -7.2] },
+  texas: { panel:[-15.9, 0, Math.PI/2],         marker:[-13.9, 0] },
+  emanc: { panel:[-15.9, 8.5, Math.PI/2],       marker:[-13.9, 8.5] },
+  box:   { panel:[15.9, 0, -Math.PI/2],         marker:[13.9, 0] },
+  june:  { panel:[15.9, 8.5, -Math.PI/2],       marker:[13.9, 8.5] }
+};
+const BLOCKS_FORDS = [
+  { x0:-16, x1:16, z0:-20, z1:-11.05 },        // stage
+  { x0:-11.15, x1:-1.75, z0:-5.6, z1:12.1 },   // seats, left
+  { x0:1.75, x1:11.15, z0:-5.6, z1:12.1 },     // seats, right
+  { x0:11.4, x1:16, z0:-11.1, z1:-6.6 },       // roped off under the Presidential Box
+  { x0:-16, x1:-12.2, z0:-11.1, z1:-7.6 },     // under the left box
+  { x0:-1.05, x1:1.05, z0:-9.2, z1:-8.6 }      // exhibit stand
+];
+[-1, 1].forEach(s => { [-5, 4, 13].forEach(z => BLOCKS_FORDS.push({ x0:13.2*s - 0.22, x1:13.2*s + 0.22, z0:z - 0.22, z1:z + 0.22 })); BLOCKS_FORDS.push({ x0:8*s - 0.22, x1:8*s + 0.22, z0:15.78, z1:16.22 }); });
+
+const SPOTS_GALV = {
+  island:  { stand:[-7.6, 14, Math.PI/2],   marker:[-5.9, 14] },
+  warn:    { stand:[7.6, 8, -Math.PI/2],    marker:[5.9, 8] },
+  storm:   { stand:[7.6, -3, -Math.PI/2],   marker:[5.9, -3] },
+  rebuild: { stand:[-7.6, -14, Math.PI/2],  marker:[-5.9, -14] },
+  govt:    { stand:[7.6, -16.5, -Math.PI/2], marker:[5.9, -16.5] }
+};
+const BLOCKS_GALV = [{ x0:6.8, x1:7.25, z0:-8.7, z1:-8.3 }];
+Object.keys(SPOTS_GALV).forEach(k => { const [x, z] = SPOTS_GALV[k].stand; BLOCKS_GALV.push({ x0:x - 0.35, x1:x + 0.35, z0:z - 1.1, z1:z + 1.1 }); });
+[-6, -3, 0, 3, 6].forEach(z => BLOCKS_GALV.push({ x0:-7.15, x1:-6.75, z0:z - 0.2, z1:z + 0.2 }));
+
+const SPOTS_EUROPE = {
+  arrive: { stand:[18.6, 17.3, 0], marker:[18.6, 19.0] },
+  german: { stand:[10.4, 3.6, 0],  marker:[10.4, 5.3] },
+  czech:  { stand:[16.6, 5.4, 0],  marker:[16.6, 7.1] },
+  polish: { stand:[12.2, 12.0, 0], marker:[12.2, 13.7] },
+  irish:  { stand:[12.6, 17.2, 0], marker:[12.6, 18.9] }
+};
+const BLOCKS_EUROPE = [{ x0:22.5, x1:29.5, z0:21.1, z1:26.9 }];
+(() => { const fx = (-98.87 + 100.05)*5.14, fz = -(30.27 - 31.2)*6; BLOCKS_EUROPE.push({ x0:fx - 1.9, x1:fx + 1.9, z0:fz - 1.9, z1:fz + 1.9 }); })();
+Object.keys(SPOTS_EUROPE).forEach(k => { const [x, z] = SPOTS_EUROPE[k].stand; BLOCKS_EUROPE.push({ x0:x - 1.15, x1:x + 1.15, z0:z - 0.35, z1:z + 0.35 }); });
+
+const GALLERIES = {
+  cotton: { id:"cotton", name:"Early Statehood: Cotton, Slavery & a Changing Economy", where:"the Early Statehood gallery",
+    EX:EX_COTTON, SPOTS:SPOTS_COTTON, BLOCKS:BLOCKS_COTTON, reflect:REFLECT_COTTON,
+    RX:18, RZ:14, H:6, SPAWN:{ x:0, z:11, ry:Math.PI }, TSPAWN:{ x:0, z:8, ry:Math.PI },
+    attract:{ rx:13, rz:10, y:5.2, look:[0, 1.4, 0] }, creator:{ at:[2.6, 9.2], cam:[2.6, 1.7, 12.9] },
+    panelScale:1, panelY:3.0,
+    botAnswer:"Some Texans were free to start businesses and make a profit, but enslaved people did the work for no pay. By 1860 about 182,000 people were enslaved.",
+    build(){ buildRoom(); buildCenterpiece(); buildExhibits(); } },
+  fords: { id:"fords", name:"Ford's Theatre: Lincoln, 1865", where:"Ford's Theatre",
+    EX:EX_FORDS, SPOTS:SPOTS_FORDS, BLOCKS:BLOCKS_FORDS, reflect:REFLECT_FORDS,
+    RX:16, RZ:20, H:10, SPAWN:{ x:0, z:14.2, ry:Math.PI },
+    ceilAt(x, z){ return (z > 15.6 || (Math.abs(x) > 12.9 && z > -6.2)) ? 4.3 : 9.5; }, TSPAWN:{ x:0, z:-6.8, ry:0 },
+    attract:{ rx:6, rz:3, y:7, z0:9, look:[0, 3.5, -10] }, creator:{ at:[-3.5, -7.4], cam:[-3.5, 1.9, -3.6] },
+    panelScale:0.72, panelY:2.5,
+    botAnswer:"Texas was part of the Confederacy so there were no Union soldiers to enforce the Emancipation Proclamation until General Granger came to Galveston on June 19, 1865.",
+    build(){ buildFords(); } },
+  galveston: { id:"galveston", name:"Galveston, 1900: The Great Storm", where:"Galveston, 1900", storm:true,
+    EX:EX_GALV, SPOTS:SPOTS_GALV, BLOCKS:BLOCKS_GALV, reflect:REFLECT_GALV,
+    RX:9, RZ:24.5, H:16, SPAWN:{ x:0, z:-14, ry:0 }, TSPAWN:{ x:0, z:-9, ry:Math.PI },
+    ceilAt(){ return 15; },
+    attract:{ rx:5, rz:3, y:9, z0:-22, look:[0, 2, 6] }, creator:{ at:[2, -14], cam:[2, 1.9, -17.7] },
+    panelScale:1, panelY:3,
+    botAnswer:"After the storm Galveston built a seawall and raised the city, but businesses moved to Houston and Houston became the biggest port in Texas.",
+    build(){ buildGalveston(); } },
+  europe: { id:"europe", name:"A Changing Population: European Texans", where:"the European Texans map gallery",
+    EX:EX_EUROPE, SPOTS:SPOTS_EUROPE, BLOCKS:BLOCKS_EUROPE, reflect:REFLECT_EUROPE,
+    RX:35, RZ:33.5, H:8, SPAWN:{ x:20.5, z:20, ry:-2.356 }, TSPAWN:{ x:16, z:14, ry:0.785 },
+    fogNear:70, fogFar:170,
+    attract:{ rx:10, rz:6, y:7.2, z0:26, look:[2, 0, 2] }, creator:{ at:[19.5, 18.5], cam:[22.2, 1.9, 21.2] },
+    panelScale:1, panelY:3,
+    botAnswer:"Germans came for cheap land and a better life. Today towns like Fredericksburg and New Braunfels and festivals like Wurstfest still show German culture in Texas.",
+    build(){ buildEurope(); } }
+};
+[...EX_COTTON, ...EX_FORDS, ...EX_GALV, ...EX_EUROPE].forEach((e, i) => { e.m = 1 << i; });
+let G = null, EX = EX_COTTON, SPOTS = SPOTS_COTTON, BLOCKS = BLOCKS_COTTON, RX = 18, RZ = 14, WALL_H = 6;
+let SPAWN = { x:0, z:11, ry:Math.PI }, ALL = 0, REFLECT_Q = REFLECT_COTTON;
+function parseRefl(v){
+  if (!v) return {};
+  if (typeof v === "object") return v;
+  try{ const o = JSON.parse(v); if (o && typeof o === "object") return o; }catch(e){}
+  return { cotton:String(v) };
+}
+
+/* ================= THREE SETUP ================= */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:"high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+renderer.setSize(window.innerWidth, window.innerHeight);
+$("view").appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1714);
+scene.fog = new THREE.Fog(0x1a1714, 30, 60);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 120);
+const hemi = new THREE.HemisphereLight(0xfff1dc, 0x3b2c1e, 0.85); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff6e8, 0.55); sun.position.set(6, 14, 8); scene.add(sun);
+scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+let BUILD = scene;
+window.addEventListener("resize", () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+});
+
+const MATS = {};
+function mat(hex, opts){
+  const k = hex + (opts ? JSON.stringify(opts) : "");
+  if (!MATS[k]) MATS[k] = new THREE.MeshLambertMaterial(Object.assign({ color:hex }, opts||{}));
+  return MATS[k];
+}
+const GEOS = {};
+function box(w,h,d){ const k="b"+w+","+h+","+d; return GEOS[k] || (GEOS[k] = new THREE.BoxGeometry(w,h,d)); }
+function cyl(rt,rb,h,s){ const k="c"+rt+","+rb+","+h+","+s; return GEOS[k] || (GEOS[k] = new THREE.CylinderGeometry(rt,rb,h,s||10)); }
+function mesh(geo, m, x, y, z, parent){ const o = new THREE.Mesh(geo, m); o.position.set(x||0,y||0,z||0); (parent||BUILD).add(o); return o; }
+function canvasTex(w, h, draw){
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+const SERIF = '"IM Fell English", Georgia, serif';
+const SANS = '"Atkinson Hyperlegible", Verdana, sans-serif';
+function wrap(ctx, text, x, y, maxW, lh){
+  const words = text.split(" "); let line = "";
+  for (const w of words){
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line){ ctx.fillText(line, x, y); line = w; y += lh; }
+    else line = t;
+  }
+  if (line) ctx.fillText(line, x, y);
+  return y + lh;
+}
+
+/* ---------- Room shell ---------- */
+function buildRoom(){
+  // Floor: oak planks
+  const floorTex = canvasTex(512, 512, (g, w, h) => {
+    const cols = ["#8a6040","#7d5638","#936846","#845b3c","#8f6443"];
+    const rowH = 64;
+    for (let r = 0; r < h/rowH; r++){
+      let x = -((r*137)%200);
+      while (x < w){
+        const len = 160 + ((r*53 + x*7) % 140);
+        g.fillStyle = cols[(r*3 + Math.floor(x/97)) % cols.length];
+        g.fillRect(x, r*rowH, len, rowH);
+        g.strokeStyle = "rgba(40,24,12,.55)"; g.lineWidth = 2;
+        g.strokeRect(x, r*rowH, len, rowH);
+        g.strokeStyle = "rgba(255,230,190,.06)";
+        for (let i=0;i<4;i++){ g.beginPath(); g.moveTo(x, r*rowH + 10 + i*13); g.lineTo(x+len, r*rowH + 14 + i*13); g.stroke(); }
+        x += len;
+      }
+    }
+  });
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(6, 5);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), new THREE.MeshLambertMaterial({ map:floorTex }));
+  floor.rotation.x = -Math.PI/2; BUILD.add(floor);
+
+  // Walls
+  const wallM = mat(0x2f4a3f), wainM = mat(0xe9dfc6), trimM = mat(0x5a3d26), goldM = mat(0xc9a24a);
+  const walls = [
+    { x:0, z:-RZ, ry:0, len:RX*2 }, { x:0, z:RZ, ry:Math.PI, len:RX*2 },
+    { x:-RX, z:0, ry:Math.PI/2, len:RZ*2 }, { x:RX, z:0, ry:-Math.PI/2, len:RZ*2 }
+  ];
+  walls.forEach(w => {
+    const g = new THREE.Group(); g.position.set(w.x, 0, w.z); g.rotation.y = w.ry; BUILD.add(g);
+    mesh(new THREE.PlaneGeometry(w.len, WALL_H), wallM, 0, WALL_H/2, 0, g);
+    mesh(box(w.len, 1.2, 0.08), wainM, 0, 0.6, 0.04, g);
+    mesh(box(w.len, 0.12, 0.16), trimM, 0, 1.25, 0.08, g);
+    mesh(box(w.len, 0.22, 0.12), trimM, 0, 0.11, 0.06, g);
+    mesh(box(w.len, 0.18, 0.2), trimM, 0, WALL_H - 0.09, 0.1, g);
+    mesh(box(w.len, 0.04, 0.22), goldM, 0, WALL_H - 0.2, 0.1, g);
+  });
+  // Ceiling + light panels
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), mat(0x1f1c19));
+  ceil.rotation.x = Math.PI/2; ceil.position.y = WALL_H; BUILD.add(ceil);
+  const lightM = new THREE.MeshBasicMaterial({ color:0xfff3d6 });
+  for (let x = -12; x <= 12; x += 8) for (let z = -8; z <= 8; z += 8) mesh(box(3.4, 0.06, 1.4), lightM, x, WALL_H - 0.04, z);
+
+  // Doorway on the south wall, roped closed
+  const dg = new THREE.Group(); dg.position.set(0, 0, RZ - 0.02); dg.rotation.y = Math.PI; BUILD.add(dg);
+  mesh(box(3.6, 4.2, 0.05), mat(0x14110e), 0, 2.1, 0.02, dg);
+  mesh(box(0.35, 4.5, 0.3), trimM, -1.95, 2.25, 0.15, dg);
+  mesh(box(0.35, 4.5, 0.3), trimM, 1.95, 2.25, 0.15, dg);
+  mesh(box(4.25, 0.4, 0.32), trimM, 0, 4.5, 0.16, dg);
+  const exitSign = canvasTex(512, 96, (g, w, h) => {
+    g.fillStyle = "#14110e"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#e2c477"; g.font = "44px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("Gallery 4 · Early Statehood", w/2, h/2 + 2);
+  });
+  mesh(new THREE.PlaneGeometry(4, 0.75), new THREE.MeshBasicMaterial({ map:exitSign }), 0, 5.15, 0.05, dg);
+  ropeLine([[-1.6, RZ - 0.6], [1.6, RZ - 0.6]], 2);
+
+  // Intro text on the south wall, both sides of the door
+  const intro = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#2f4a3f"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#e2c477"; g.font = "30px " + SANS; g.textAlign = "left";
+    g.fillText("GALLERY 4  ·  TEXAS, 1845–1861", 40, 70);
+    g.fillStyle = "#f3ead6"; g.font = "86px " + SERIF;
+    g.fillText("Cotton, Slavery", 40, 180); g.fillText("& a Changing Economy", 40, 280);
+    g.fillStyle = "#c9a24a"; g.fillRect(40, 320, 200, 4);
+    g.fillStyle = "#e9dfc6"; g.font = "34px " + SANS;
+    wrap(g, "After Texas joined the United States, its economy changed fast. Cotton made some Texans rich, and that wealth was built on the forced labor of enslaved people.", 40, 390, w - 80, 48);
+  });
+  const introM = new THREE.MeshBasicMaterial({ map:intro });
+  const ip = mesh(new THREE.PlaneGeometry(7.5, 4.7), introM, -9.5, 3.2, RZ - 0.05); ip.rotation.y = Math.PI;
+  const howTo = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#2f4a3f"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#e2c477"; g.font = "30px " + SANS; g.fillText("YOUR MUSEUM PASSPORT", 40, 70);
+    g.fillStyle = "#f3ead6"; g.font = "70px " + SERIF; g.fillText("Five exhibits.", 40, 170); g.fillText("Five stamps.", 40, 255);
+    g.fillStyle = "#c9a24a"; g.fillRect(40, 295, 200, 4);
+    g.fillStyle = "#e9dfc6"; g.font = "34px " + SANS;
+    let y = 365;
+    ["Walk to a gold ring on the floor.", "Press E to read the exhibit.", "Answer the question to earn a stamp.", "Stay with your group when your teacher calls you."].forEach((s, i) => { g.fillText((i+1) + ".  " + s, 40, y); y += 62; });
+  });
+  const hp = mesh(new THREE.PlaneGeometry(7.5, 4.7), new THREE.MeshBasicMaterial({ map:howTo }), 9.5, 3.2, RZ - 0.05); hp.rotation.y = Math.PI;
+
+  // Benches
+  [-9, 9].forEach(x => {
+    mesh(box(4, 0.14, 0.8), mat(0x4a3220), x, 0.5, 8);
+    mesh(box(0.14, 0.5, 0.7), mat(0x2a1d13), x - 1.7, 0.25, 8);
+    mesh(box(0.14, 0.5, 0.7), mat(0x2a1d13), x + 1.7, 0.25, 8);
+  });
+}
+
+/* ---------- Velvet ropes ---------- */
+const brassM = new THREE.MeshLambertMaterial({ color:0xd4ae55, emissive:0x2a1e05 });
+const velvetM = new THREE.MeshLambertMaterial({ color:0x9b1c22, emissive:0x1a0304 });
+function stanchion(x, z){
+  mesh(cyl(0.22, 0.26, 0.06, 14), brassM, x, 0.03, z);
+  mesh(cyl(0.035, 0.035, 0.95, 8), brassM, x, 0.5, z);
+  mesh(new THREE.SphereGeometry(0.075, 10, 8), brassM, x, 1.0, z);
+}
+function ropeSeg(a, b){
+  const mid = new THREE.Vector3((a[0]+b[0])/2, 0.68, (a[1]+b[1])/2);
+  const curve = new THREE.CatmullRomCurve3([ new THREE.Vector3(a[0], 0.94, a[1]), mid, new THREE.Vector3(b[0], 0.94, b[1]) ]);
+  BUILD.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.045, 6, false), velvetM));
+}
+function ropeLine(pts, n){
+  for (let i = 0; i < pts.length - 1; i++){
+    const a = pts[i], b = pts[i+1];
+    for (let k = 0; k < n; k++){
+      const p = [a[0] + (b[0]-a[0])*k/n, a[1] + (b[1]-a[1])*k/n];
+      const q = [a[0] + (b[0]-a[0])*(k+1)/n, a[1] + (b[1]-a[1])*(k+1)/n];
+      ropeSeg(p, q);
+    }
+  }
+  pts.forEach(p => stanchion(p[0], p[1]));
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 1; k < n; k++){
+    const a = pts[i], b = pts[i+1]; stanchion(a[0] + (b[0]-a[0])*k/n, a[1] + (b[1]-a[1])*k/n);
+  }
+}
+
+/* ---------- Centerpiece: King Cotton ---------- */
+let ginWheel = null;
+function buildCenterpiece(){
+  const woodD = mat(0x3d2817), woodM = mat(0x6e4a2c), woodL = mat(0x9a7046), iron = mat(0x2b2b2b);
+  const burlap = mat(0xb8a27a), band = mat(0x4b3b28), cotton = mat(0xf7f4ec), stem = mat(0x5b4a2a), leaf = mat(0x5f7a3a);
+  // Platform
+  mesh(box(9, 0.35, 7), woodD, 0, 0.175, 0);
+  mesh(box(8.4, 0.25, 6.4), mat(0x7a6a52), 0, 0.47, 0);
+  // Front plaque on platform
+  const plaque = canvasTex(1024, 128, (g, w, h) => {
+    g.fillStyle = "#2b1d12"; g.fillRect(0,0,w,h);
+    g.strokeStyle = "#c9a24a"; g.lineWidth = 6; g.strokeRect(8,8,w-16,h-16);
+    g.fillStyle = "#e2c477"; g.font = "64px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText("King Cotton  ·  The Cotton Gin", w/2, h/2 + 4);
+  });
+  mesh(new THREE.PlaneGeometry(5, 0.32), new THREE.MeshBasicMaterial({ map:plaque }), 0, 0.2, 3.51);
+
+  // Cotton gin (center)
+  const gin = new THREE.Group(); gin.position.set(0, 0.6, -0.3); BUILD.add(gin);
+  mesh(box(2.4, 1.5, 1.6), woodM, 0, 0.75, 0, gin);
+  [-1.15, 1.15].forEach(x => [-0.75, 0.75].forEach(z => mesh(box(0.14, 1.6, 0.14), woodD, x, 0.8, z, gin)));
+  mesh(box(2.5, 0.12, 1.7), woodD, 0, 1.52, 0, gin);
+  // Hopper on top
+  const hop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.5, 0.8, 4, 1, true), mat(0x8a6038, { side:THREE.DoubleSide }));
+  hop.rotation.y = Math.PI/4; hop.position.set(0, 1.98, 0); gin.add(hop);
+  for (let i = 0; i < 9; i++) mesh(new THREE.IcosahedronGeometry(0.17 + (i%3)*0.03, 0), cotton, (i%3 - 1)*0.35, 2.2 + (i%2)*0.08, (Math.floor(i/3) - 1)*0.35, gin);
+  // Lint coming out the front
+  for (let i = 0; i < 7; i++) mesh(new THREE.IcosahedronGeometry(0.16, 0), cotton, -0.8 + i*0.27, 0.15 + (i%2)*0.1, 1.0 + (i%3)*0.08, gin);
+  // Big crank wheel on the side
+  ginWheel = new THREE.Group(); ginWheel.userData.dynamic = true; ginWheel.position.set(1.42, 0.95, 0); gin.add(ginWheel);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.06, 6, 22), iron); rim.rotation.y = Math.PI/2; ginWheel.add(rim);
+  for (let i = 0; i < 6; i++){ const s = mesh(box(0.05, 1.4, 0.06), iron, 0, 0, 0, ginWheel); s.rotation.x = i * Math.PI/6; }
+  mesh(cyl(0.1, 0.1, 0.2, 10), iron, 0, 0, 0, ginWheel).rotation.z = Math.PI/2;
+  const handle = mesh(cyl(0.04, 0.04, 0.4, 8), woodL, 0.2, 0.62, 0, ginWheel); handle.rotation.z = Math.PI/2;
+
+  // Cotton bales
+  function bale(x, y, z, ry){
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; BUILD.add(g);
+    mesh(box(1.1, 0.75, 1.5), burlap, 0, 0.375, 0, g);
+    [-0.5, -0.17, 0.17, 0.5].forEach(zz => mesh(box(1.14, 0.79, 0.05), band, 0, 0.375, zz, g));
+    mesh(new THREE.IcosahedronGeometry(0.12, 0), cotton, 0.45, 0.78, 0.2, g);
+  }
+  bale(-3.0, 0.6, -1.4, 0.1); bale(-3.0, 0.6, 0.3, -0.05); bale(-3.0, 1.35, -0.55, 0.2);
+  bale(3.25, 0.6, -1.6, -0.15);
+  // Cotton plants in a planter row
+  mesh(box(7.2, 0.3, 0.7), woodD, 0, 0.75, -2.55);
+  mesh(box(7.0, 0.05, 0.55), mat(0x3a2a1c), 0, 0.91, -2.55);
+  for (let i = 0; i < 9; i++){
+    const x = -3.2 + i*0.8;
+    mesh(cyl(0.025, 0.035, 0.85, 5), stem, x, 1.35, -2.55);
+    for (let k = 0; k < 4; k++){
+      const a = k*1.7 + i;
+      mesh(new THREE.IcosahedronGeometry(0.09, 0), cotton, x + Math.cos(a)*0.17, 1.35 + k*0.12, -2.55 + Math.sin(a)*0.17);
+      if (k % 2 === 0) mesh(box(0.16, 0.02, 0.09), leaf, x - Math.cos(a)*0.12, 1.25 + k*0.12, -2.55 - Math.sin(a)*0.12);
+    }
+  }
+  // Picking basket and scale
+  mesh(cyl(0.38, 0.3, 0.45, 10), mat(0x9c7a45), 2.4, 0.83, 1.6);
+  for (let i = 0; i < 5; i++) mesh(new THREE.IcosahedronGeometry(0.13, 0), cotton, 2.25 + (i%3)*0.13, 1.1, 1.5 + Math.floor(i/3)*0.2);
+  mesh(cyl(0.035, 0.035, 1.6, 6), woodD, -2.2, 1.4, 1.9);
+  mesh(box(0.7, 0.06, 0.06), woodD, -2.2, 2.17, 1.9);
+  mesh(cyl(0.22, 0.18, 0.12, 10), iron, -2.45, 1.75, 1.9);
+
+  // Ropes around it
+  ropeLine([[-5, -4], [5, -4], [5, 4], [-5, 4], [-5, -4]], 4);
+
+  // Placard lectern in front
+  mesh(box(0.7, 1.0, 0.7), woodD, 0, 0.5, 5.25);
+  const card = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#efe4c8"; g.fillRect(0,0,w,h);
+    g.strokeStyle = "#8a6c35"; g.lineWidth = 10; g.strokeRect(14,14,w-28,h-28);
+    g.fillStyle = "#6b6255"; g.font = "28px " + SANS; g.fillText("EXHIBIT 1", 60, 80);
+    g.fillStyle = "#1d1a16"; g.font = "84px " + SERIF; g.fillText("King Cotton", 60, 170);
+    g.fillStyle = "#8e1f23"; g.fillRect(60, 196, 160, 4);
+    g.fillStyle = "#1d1a16"; g.font = "30px " + SANS; g.fillText("Texas cotton bales", 60, 262);
+    const bars = [["1850", 58], ["1860", 431]];
+    bars.forEach((b, i) => {
+      const y = 300 + i*100, bw = Math.max(40, b[1] / 431 * 640);
+      g.fillStyle = "#1d1a16"; g.font = "30px " + SANS; g.fillText(b[0], 60, y + 46);
+      g.fillStyle = i ? "#8e1f23" : "#a8987a"; g.fillRect(170, y + 10, bw, 52);
+      g.fillStyle = "#1d1a16"; g.font = "bold 30px " + SANS; g.fillText(b[1] + ",000", 170 + bw + 14, y + 46);
+    });
+    g.fillStyle = "#6b6255"; g.font = "28px " + SANS; g.fillText("Step on the gold ring and press E", 60, 580);
+  });
+  const cm = mesh(new THREE.PlaneGeometry(1.0, 0.62), new THREE.MeshBasicMaterial({ map:card }), 0, 1.08, 5.62);
+  cm.rotation.x = -0.55;
+}
+
+/* ---------- Wall exhibits ---------- */
+function drawPanel(ex){
+  return canvasTex(1280, 880, (g, w, h) => {
+    g.fillStyle = "#efe4c8"; g.fillRect(0,0,w,h);
+    g.fillStyle = "#6b6255"; g.font = "32px " + SANS; g.fillText("EXHIBIT " + ex.n, 70, 96);
+    g.fillStyle = "#1d1a16"; g.font = "104px " + SERIF; g.fillText(ex.title, 70, 210);
+    g.fillStyle = "#8e1f23"; g.fillRect(70, 240, 200, 5);
+    ART[ex.id](g, 70, 290, w - 140, 470);
+    g.fillStyle = "#6b6255"; g.font = "30px " + SANS; g.fillText("Step on the gold ring and press E to read", 70, h - 50);
+  });
+}
+const ART = {
+  free(g, x, y, w, h){
+    // Storefront
+    g.fillStyle = "#6e4a2c"; g.fillRect(x, y + 60, 520, 380);
+    g.fillStyle = "#3d2817"; g.fillRect(x - 20, y + 30, 560, 60);
+    g.fillStyle = "#efe4c8"; g.font = "40px " + SERIF; g.textAlign = "center"; g.fillText("GENERAL STORE", x + 260, y + 74); g.textAlign = "left";
+    g.fillStyle = "#cdb98a"; g.fillRect(x + 40, y + 130, 180, 150); g.fillRect(x + 300, y + 130, 180, 150);
+    g.fillStyle = "#2b1d12"; g.fillRect(x + 205, y + 300, 110, 140);
+    g.fillStyle = "#1d1a16"; g.font = "36px " + SANS;
+    const items = ["Own property", "Start a business", "Set your prices", "Compete for customers", "Keep the profit"];
+    items.forEach((s, i) => {
+      g.fillStyle = "#8e1f23"; g.beginPath(); g.arc(x + 610, y + 92 + i*78, 12, 0, 7); g.fill();
+      g.fillStyle = "#1d1a16"; g.fillText(s, x + 640, y + 104 + i*78);
+    });
+  },
+  economy(g, x, y, w, h){
+    const cols = [["Ox wagons", "slow and muddy"], ["Steamboats", "Brazos & Buffalo Bayou"], ["Railroad", "first one, 1853"]];
+    cols.forEach((c, i) => {
+      const cx = x + 180 + i*380;
+      g.strokeStyle = "#1d1a16"; g.fillStyle = "#1d1a16"; g.lineWidth = 8;
+      if (i === 0){ // wagon
+        g.fillStyle = "#6e4a2c"; g.fillRect(cx - 110, y + 120, 220, 70);
+        g.fillStyle = "#efe4c8"; g.strokeStyle = "#6b6255"; g.lineWidth = 6; g.beginPath(); g.moveTo(cx-100, y+120); g.quadraticCurveTo(cx, y+20, cx+100, y+120); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = "#1d1a16"; g.lineWidth = 8; [cx - 70, cx + 70].forEach(wx => { g.beginPath(); g.arc(wx, y + 215, 42, 0, 7); g.stroke(); });
+      } else if (i === 1){ // steamboat
+        g.fillStyle = "#efe4c8"; g.fillRect(cx - 120, y + 120, 240, 50); g.fillRect(cx - 80, y + 80, 160, 40);
+        g.fillStyle = "#1d1a16"; g.fillRect(cx - 40, y + 10, 22, 70); g.fillRect(cx + 18, y + 10, 22, 70);
+        g.fillStyle = "#8e1f23"; g.fillRect(cx - 140, y + 170, 280, 34);
+        g.strokeStyle = "#4b6a7a"; g.lineWidth = 6; g.beginPath(); for (let k = -160; k <= 160; k += 40){ g.moveTo(cx + k, y + 232); g.quadraticCurveTo(cx + k + 20, y + 216, cx + k + 40, y + 232); } g.stroke();
+      } else { // train
+        g.fillStyle = "#1d1a16"; g.fillRect(cx - 120, y + 110, 170, 80); g.fillRect(cx + 50, y + 70, 70, 120); g.fillRect(cx - 100, y + 40, 34, 70);
+        g.fillStyle = "#8e1f23"; g.beginPath(); g.moveTo(cx - 150, y + 190); g.lineTo(cx - 120, y + 150); g.lineTo(cx - 120, y + 190); g.fill();
+        g.strokeStyle = "#1d1a16"; g.lineWidth = 8; [cx - 80, cx - 10, cx + 80].forEach(wx => { g.beginPath(); g.arc(wx, y + 212, 30, 0, 7); g.stroke(); });
+      }
+      g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS; g.textAlign = "center"; g.fillText(c[0], cx, y + 320);
+      g.font = "30px " + SANS; g.fillStyle = "#6b6255"; g.fillText(c[1], cx, y + 364); g.textAlign = "left";
+    });
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS;
+    g.fillText("Subsistence farming  →  Cash crops", x + 300, y + 450);
+  },
+  slavery(g, x, y, w, h){
+    g.fillStyle = "#1d1a16"; g.font = "38px " + SANS; g.fillText("Enslaved people in Texas", x, y + 50);
+    [["1850", 58161], ["1860", 182566]].forEach((b, i) => {
+      const yy = y + 100 + i*130, bw = b[1] / 182566 * 820;
+      g.fillStyle = "#1d1a16"; g.font = "36px " + SANS; g.fillText(b[0], x, yy + 56);
+      g.fillStyle = i ? "#3a332a" : "#a8987a"; g.fillRect(x + 120, yy, bw, 80);
+      g.fillStyle = i ? "#efe4c8" : "#1d1a16"; g.font = "bold 36px " + SANS;
+      const lbl = i ? "about 182,000" : "about 58,000";
+      if (i) g.fillText(lbl, x + 140, yy + 54); else { g.fillStyle = "#1d1a16"; g.fillText(lbl, x + 140 + bw, yy + 54); }
+    });
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS;
+    wrap(g, "By 1860, nearly 1 out of every 3 people in Texas was enslaved.", x, y + 420, w, 44);
+  },
+  resist(g, x, y, w, h){
+    // Simple map: Texas to Rio Grande to Mexico
+    g.fillStyle = "#d9cba6"; g.fillRect(x, y + 10, 560, 440);
+    g.strokeStyle = "#4b6a7a"; g.lineWidth = 10; g.beginPath();
+    g.moveTo(x + 30, y + 120); g.bezierCurveTo(x + 160, y + 160, x + 220, y + 300, x + 360, y + 330); g.bezierCurveTo(x + 440, y + 350, x + 480, y + 420, x + 540, y + 440); g.stroke();
+    g.fillStyle = "#4b6a7a"; g.font = "italic 30px " + SERIF; g.save(); g.translate(x + 250, y + 300); g.rotate(0.55); g.fillText("Rio Grande", 0, 0); g.restore();
+    g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS; g.fillText("TEXAS", x + 330, y + 120);
+    g.fillText("MEXICO", x + 60, y + 400);
+    g.strokeStyle = "#8e1f23"; g.fillStyle = "#8e1f23"; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(x + 420, y + 160); g.quadraticCurveTo(x + 300, y + 230, x + 210, y + 330); g.stroke();
+    g.beginPath(); g.moveTo(x + 200, y + 345); g.lineTo(x + 196, y + 300); g.lineTo(x + 236, y + 322); g.fill();
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS;
+    let yy = y + 60;
+    ["Mexico outlawed", "slavery in 1829.", "", "Thousands of", "freedom seekers", "crossed the", "Rio Grande."].forEach(s => { g.fillText(s, x + 620, yy); yy += 50; });
+  }
+};
+const markers = {};
+function buildExhibits(){
+  const frameM = mat(0xb08a3c), backM = mat(0x1d1a16);
+  EX.forEach(ex => {
+    const s = SPOTS[ex.id];
+    if (s.panel){
+      const [px, pz, ry] = s.panel;
+      const sc = G.panelScale || 1;
+      const g = new THREE.Group(); g.position.set(px, G.panelY - 3.0*sc, pz); g.rotation.y = ry; g.scale.setScalar(sc); BUILD.add(g);
+      mesh(box(6.7, 4.7, 0.12), frameM, 0, 3.0, 0.06, g);
+      mesh(box(6.4, 4.4, 0.14), backM, 0, 3.0, 0.07, g);
+      mesh(new THREE.PlaneGeometry(6.2, 4.26), new THREE.MeshBasicMaterial({ map:drawPanel(ex) }), 0, 3.0, 0.16, g);
+      // Picture light
+      mesh(box(3.6, 0.1, 0.3), brassM, 0, 5.55, 0.35, g);
+      mesh(box(3.4, 0.03, 0.2), new THREE.MeshBasicMaterial({ color:0xfff3d6 }), 0, 5.49, 0.38, g);
+    }
+    if (s.stand) buildStand(ex, s.stand);
+    const [mx, mz] = s.marker;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.8, 32), new THREE.MeshBasicMaterial({ color:0xe2c477, transparent:true, opacity:0.75 }));
+    ring.rotation.x = -Math.PI/2; ring.position.set(mx, 0.02, mz); BUILD.add(ring);
+    markers[ex.id] = ring;
+  });
+}
+
+/* ---------- Merge static scenery (fewer draw calls for Chromebooks) ---------- */
+/* ---------- Ford's Theatre ---------- */
+function plankTex(cols, line){
+  const t = canvasTex(512, 512, (g, w, h) => {
+    const rowH = 64;
+    for (let r = 0; r < h/rowH; r++){
+      let x = -((r*137)%200);
+      while (x < w){
+        const len = 160 + ((r*53 + x*7) % 140);
+        g.fillStyle = cols[(r*3 + Math.floor(x/97)) % cols.length]; g.fillRect(x, r*rowH, len, rowH);
+        g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(x, r*rowH, len, rowH);
+        x += len;
+      }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function flagTex(){
+  return canvasTex(312, 192, (g, w, h) => {
+    for (let i = 0; i < 13; i++){ g.fillStyle = i % 2 ? "#f4efe4" : "#b22234"; g.fillRect(0, i*h/13, w, h/13 + 1); }
+    g.fillStyle = "#2a3a6e"; g.fillRect(0, 0, w*0.42, h*7/13);
+    g.fillStyle = "#f4efe4";
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++){ g.beginPath(); g.arc(10 + c*17.5, 10 + r*19.5, 3.4, 0, 7); g.fill(); }
+  });
+}
+function chair(x, y, z, ry){
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry || 0; BUILD.add(g);
+  const seat = mat(0x8e1f23), leg = mat(0x2a1d13);
+  mesh(box(0.56, 0.12, 0.5), seat, 0, 0.46, 0, g);
+  mesh(box(0.56, 0.62, 0.1), seat, 0, 0.8, 0.22, g);
+  mesh(box(0.5, 0.4, 0.4), leg, 0, 0.2, 0, g);
+}
+function theaterBox(side, fancy){
+  // side: 1 = right of the house, -1 = left
+  const fx = 12.4*side, cream = mat(0xece0c2), gold = mat(0xc9a24a), red = mat(0x7a1a1e);
+  const g = new THREE.Group(); BUILD.add(g);
+  mesh(box(3.6, 0.3, 3.4), cream, 14.2*side, 4.45, -9.5, g);             // floor
+  mesh(box(0.2, 1.1, 3.4), cream, fx, 5.15, -9.5, g);                     // railing front
+  mesh(box(0.24, 0.08, 3.5), gold, fx, 5.72, -9.5, g);
+  mesh(box(0.22, 4.3, 3.4), cream, fx + 0.1*side, 2.15, -9.5, g);         // wall below
+  mesh(box(0.05, 2.6, 1.4), mat(0x1d1612), fx - 0.02*side, 1.3, -9.5, g);   // door below
+  [-11.2, -7.8].forEach(z => {
+    mesh(cyl(0.14, 0.14, 4.4, 10), gold, fx, 6.8, z, g);
+    mesh(cyl(0.16, 0.16, 4.3, 10), cream, fx, 2.15, z, g);
+  });
+  mesh(box(0.6, 0.5, 3.9), cream, fx + 0.05*side, 9.15, -9.5, g);        // cornice
+  mesh(box(0.64, 0.08, 3.94), gold, fx + 0.05*side, 8.9, -9.5, g);
+  mesh(box(0.05, 4.6, 3.4), red, 15.93*side, 6.9, -9.5, g);              // back wall of the box
+  if (!fancy) return;
+  // Flags draped on the railing, the Treasury Guard flag on a staff, and Washington's portrait
+  const ft = new THREE.MeshBasicMaterial({ map:flagTex(), side:THREE.DoubleSide });
+  [-10.55, -8.45].forEach((z, i) => {
+    const f = mesh(new THREE.PlaneGeometry(1.25, 0.85), ft, fx - 0.13*side, 5.05, z, g);
+    f.rotation.y = -Math.PI/2*side; f.rotation.z = (i ? -0.08 : 0.08);
+  });
+  const tg = canvasTex(256, 192, (c, w, h) => {
+    c.fillStyle = "#24346b"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#e2c477"; c.lineWidth = 8; c.strokeRect(8, 8, w - 16, h - 16);
+    c.fillStyle = "#f4efe4"; c.beginPath(); c.moveTo(w/2, 40); c.lineTo(w/2 + 70, 95); c.lineTo(w/2 + 30, 95); c.lineTo(w/2, 150); c.lineTo(w/2 - 30, 95); c.lineTo(w/2 - 70, 95); c.closePath(); c.fill();
+  });
+  mesh(cyl(0.03, 0.03, 1.9, 6), gold, fx - 0.25*side, 6.6, -9.5, g);
+  const tf = mesh(new THREE.PlaneGeometry(0.95, 0.7), new THREE.MeshBasicMaterial({ map:tg, side:THREE.DoubleSide }), fx - 0.28*side, 6.9, -9.85, g);
+  tf.rotation.y = -Math.PI/2*side;
+  const pt = canvasTex(160, 200, (c, w, h) => {
+    c.fillStyle = "#c9a24a"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#3b2a1c"; c.beginPath(); c.ellipse(w/2, h/2, 64, 86, 0, 0, 7); c.fill();
+    c.fillStyle = "#1d1612"; c.beginPath(); c.ellipse(w/2, h - 40, 52, 42, 0, Math.PI, 0); c.fill();
+    c.fillStyle = "#d9b896"; c.beginPath(); c.ellipse(w/2, 86, 24, 30, 0, 0, 7); c.fill();
+    c.fillStyle = "#e8e4dc"; c.beginPath(); c.ellipse(w/2, 66, 28, 16, 0, Math.PI, 0); c.fill();
+  });
+  const pm = mesh(new THREE.PlaneGeometry(0.55, 0.7), new THREE.MeshBasicMaterial({ map:pt }), fx - 0.12*side, 5.15, -9.5, g);
+  pm.rotation.y = -Math.PI/2*side;
+  // Lace curtains
+  const lace = new THREE.MeshLambertMaterial({ color:0xf3ead6, transparent:true, opacity:0.75, side:THREE.DoubleSide });
+  [-10.85, -8.15].forEach(z => { const l = mesh(new THREE.PlaneGeometry(0.6, 2.9), lace, fx + 0.15*side, 7.3, z, g); l.rotation.y = Math.PI/2; });
+  // Lincoln's rocking chair
+  const rc = new THREE.Group(); rc.position.set(14.0*side, 4.6, -9.9); rc.rotation.y = -Math.PI/2*side; g.add(rc);
+  const rv = mat(0x9b1c22), rw = mat(0x3d2817);
+  mesh(box(0.62, 0.14, 0.6), rv, 0, 0.5, 0, rc);
+  mesh(box(0.62, 0.95, 0.12), rv, 0, 1.0, 0.3, rc);
+  [-0.3, 0.3].forEach(x => { mesh(box(0.06, 0.06, 0.95), rw, x, 0.06, 0.05, rc); mesh(box(0.06, 0.45, 0.06), rw, x, 0.3, -0.2, rc); mesh(box(0.08, 0.06, 0.55), rw, x, 0.72, -0.02, rc); });
+}
+function buildFords(){
+  const cream = mat(0xece0c2), creamD = mat(0xd8c9a3), gold = mat(0xc9a24a), red = mat(0x8e1f23), dark = mat(0x1d1612);
+  // Floor and aisle carpet
+  const ft = plankTex(["#5a3d26","#4f3521","#61432a","#553a24"], "rgba(20,12,6,.6)"); ft.repeat.set(6, 8);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), new THREE.MeshLambertMaterial({ map:ft }));
+  floor.rotation.x = -Math.PI/2; BUILD.add(floor);
+  const carpet = mesh(new THREE.PlaneGeometry(3.2, 22), mat(0x6a1a1e), 0, 0.012, 5);
+  carpet.rotation.x = -Math.PI/2;
+  // Walls
+  [{ x:0, z:RZ, ry:Math.PI, len:RX*2 }, { x:-RX, z:0, ry:Math.PI/2, len:RZ*2 }, { x:RX, z:0, ry:-Math.PI/2, len:RZ*2 }].forEach(w => {
+    const g = new THREE.Group(); g.position.set(w.x, 0, w.z); g.rotation.y = w.ry; BUILD.add(g);
+    mesh(new THREE.PlaneGeometry(w.len, WALL_H), cream, 0, WALL_H/2, 0, g);
+    mesh(box(w.len, 1.2, 0.08), mat(0x5a1a1c), 0, 0.6, 0.04, g);
+    mesh(box(w.len, 0.1, 0.14), gold, 0, 1.25, 0.07, g);
+    mesh(box(w.len, 0.25, 0.2), creamD, 0, WALL_H - 0.12, 0.1, g);
+  });
+  // Ceiling with a gas chandelier
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), mat(0x2b2420)); ceil.rotation.x = Math.PI/2; ceil.position.y = WALL_H; BUILD.add(ceil);
+  const ch = new THREE.Group(); ch.position.set(0, 8.4, 0); BUILD.add(ch);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.07, 6, 28), brassM); ring.rotation.x = Math.PI/2; ch.add(ring);
+  mesh(cyl(0.05, 0.05, 1.6, 6), brassM, 0, 0.8, 0, ch);
+  const glow = new THREE.MeshBasicMaterial({ color:0xffe7b0 });
+  for (let i = 0; i < 12; i++){ const a = i/12*Math.PI*2; mesh(new THREE.SphereGeometry(0.13, 8, 6), glow, Math.cos(a)*1.3, 0.18, Math.sin(a)*1.3, ch); }
+  // Stage
+  mesh(box(21, 1.3, 9), mat(0x6b4a2e), 0, 0.65, -15.5);
+  mesh(box(21.2, 1.2, 0.1), mat(0x3a2416), 0, 0.6, -10.97);
+  for (let i = 0; i < 12; i++){ const x = -9 + i*(18/11); mesh(box(0.35, 0.12, 0.2), glow, x, 1.36, -11.15); mesh(box(0.45, 0.2, 0.08), dark, x, 1.38, -11.3); }
+  // Backdrop: the drawing-room set from Our American Cousin
+  const bd = canvasTex(1024, 384, (g, w, h) => {
+    g.fillStyle = "#7f8f78"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,.06)"; for (let x = 0; x < w; x += 28) g.fillRect(x, 0, 10, h);
+    g.fillStyle = "#4b3424"; g.fillRect(0, h - 70, w, 70);
+    g.fillStyle = "#c9a24a"; g.fillRect(0, h - 74, w, 6); g.fillRect(0, 20, w, 6);
+    [[150, 70], [774, 70]].forEach(([x, y]) => {
+      g.fillStyle = "#c6d3d9"; g.fillRect(x, y, 100, 200);
+      g.strokeStyle = "#f3ead6"; g.lineWidth = 8; g.strokeRect(x, y, 100, 200); g.beginPath(); g.moveTo(x + 50, y); g.lineTo(x + 50, y + 200); g.moveTo(x, y + 100); g.lineTo(x + 100, y + 100); g.stroke();
+      g.fillStyle = "#8e1f23"; g.fillRect(x - 34, y - 14, 40, 230); g.fillRect(x + 94, y - 14, 40, 230);
+    });
+    g.fillStyle = "#e9dfc6"; g.fillRect(432, 150, 160, 160); g.fillStyle = "#1d1612"; g.fillRect(462, 200, 100, 110);
+    g.fillStyle = "#c9a24a"; g.fillRect(452, 100, 120, 40); g.fillStyle = "#3b2a1c"; g.fillRect(460, 106, 104, 28);
+    g.fillStyle = "#c9a24a"; [330, 640].forEach(x => { g.fillRect(x, 110, 60, 76); g.fillStyle = "#5a6b55"; g.fillRect(x + 6, 116, 48, 64); g.fillStyle = "#c9a24a"; });
+  });
+  mesh(new THREE.PlaneGeometry(21, 7.5), new THREE.MeshBasicMaterial({ map:bd }), 0, 5.05, -19.9);
+  [-1, 1].forEach(s => mesh(box(0.05, WALL_H, 9), dark, 10.55*s, WALL_H/2, -15.5));
+  mesh(box(32, WALL_H, 0.05), dark, 0, WALL_H/2, -20);
+  // Props on stage
+  mesh(box(2.4, 0.45, 0.8), mat(0x6e2a20), -3, 1.55, -16); mesh(box(2.4, 0.75, 0.16), mat(0x6e2a20), -3, 2.0, -16.4);
+  mesh(cyl(0.6, 0.6, 0.08, 14), mat(0x4a3220), 2, 2.1, -15.4); mesh(cyl(0.07, 0.07, 0.75, 6), mat(0x4a3220), 2, 1.68, -15.4);
+  chair(3.2, 1.3, -15.4, -Math.PI/2); chair(0.8, 1.3, -15.4, Math.PI/2);
+  // Proscenium, valance, and curtains
+  [-1, 1].forEach(s => {
+    mesh(box(0.8, 9.2, 0.8), cream, 10.9*s, 4.6, -11);
+    mesh(box(0.86, 0.12, 0.86), gold, 10.9*s, 1.4, -11); mesh(box(0.86, 0.12, 0.86), gold, 10.9*s, 8.9, -11);
+    mesh(box(4.7, WALL_H, 0.1), cream, 13.65*s, WALL_H/2, -11.05);
+    for (let i = 0; i < 7; i++) mesh(cyl(0.2, 0.22, 7.5, 8), red, (8.9 + i*0.24)*s, 5.05, -10.85 + (i%2)*0.08);
+  });
+  mesh(box(22.6, 0.9, 0.8), cream, 0, 9.4, -11); mesh(box(22.6, 0.1, 0.84), gold, 0, 8.95, -11);
+  mesh(box(21, 0.9, 0.3), red, 0, 8.45, -10.85);
+  for (let i = 0; i < 26; i++) mesh(new THREE.SphereGeometry(0.28, 8, 6), red, -10 + i*0.8, 7.95, -10.85);
+  // The boxes beside the stage: the Presidential Box on the right
+  theaterBox(1, true); theaterBox(-1, false);
+  ropeLine([[11.6, -6.6], [15.6, -6.6]], 2);
+  // Orchestra seats facing the stage
+  for (let z = -5; z <= 12; z += 1.5) for (let k = 0; k < 11; k++){ chair(-10.7 + k*0.84, 0, z, 0); chair(2.3 + k*0.84, 0, z, 0); }
+  // Dress circle balconies
+  mesh(box(32, 0.3, 4), creamD, 0, 4.85, 18); mesh(box(32, 1.0, 0.15), cream, 0, 5.5, 16); mesh(box(32, 0.08, 0.2), gold, 0, 6.0, 16); mesh(box(32, 0.3, 0.18), gold, 0, 4.75, 16);
+  [-1, 1].forEach(s => {
+    mesh(box(2.8, 0.3, 22), creamD, 14.6*s, 4.85, 5); mesh(box(0.15, 1.0, 22), cream, 13.2*s, 5.5, 5); mesh(box(0.2, 0.08, 22), gold, 13.2*s, 6.0, 5); mesh(box(0.18, 0.3, 22), gold, 13.2*s, 4.75, 5);
+    [-5, 4, 13].forEach(z => { mesh(cyl(0.12, 0.12, 4.7, 8), gold, 13.2*s, 2.35, z); });
+    mesh(cyl(0.12, 0.12, 4.7, 8), gold, 8*s, 2.35, 16);
+    for (let z = -4.5; z <= 14; z += 1.0) chair(14.8*s, 5.0, z, -Math.PI/2*s);
+    // Gas wall lamps between exhibits
+    [-6.5, 4.2, 13].forEach(z => { mesh(box(0.1, 0.3, 0.1), brassM, 15.9*s, 3.2, z); mesh(new THREE.SphereGeometry(0.17, 8, 6), glow, 15.7*s, 3.5, z); });
+  });
+  for (let x = -12; x <= 12; x += 0.84) { chair(x, 5.0, 17.4, 0); chair(x, 5.3, 18.8, 0); }
+  // Back wall: doors and intro panels
+  [-1.4, 1.4].forEach(x => { mesh(box(1.2, 2.8, 0.1), mat(0x3d2817), x, 1.4, RZ - 0.06); mesh(box(0.08, 0.08, 0.12), brassM, x - 0.45*Math.sign(x), 1.3, RZ - 0.14); });
+  const intro = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#5a1a1c"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#e2c477"; g.font = "30px " + SANS; g.fillText("GALLERY 5  ·  WASHINGTON, D.C., 1865", 40, 70);
+    g.fillStyle = "#f3ead6"; g.font = "92px " + SERIF; g.fillText("Ford's Theatre", 40, 185);
+    g.fillStyle = "#c9a24a"; g.fillRect(40, 220, 200, 4);
+    g.fillStyle = "#efe4c8"; g.font = "34px " + SANS;
+    wrap(g, "This room is a re-creation of Ford's Theatre as it looked on April 14, 1865, the night President Abraham Lincoln was assassinated here.", 40, 290, w - 80, 48);
+    wrap(g, "Walk the aisles to find all five exhibits.", 40, 500, w - 80, 48);
+  });
+  const ip = mesh(new THREE.PlaneGeometry(5.6, 3.5), new THREE.MeshBasicMaterial({ map:intro }), -7, 2.4, RZ - 0.05); ip.rotation.y = Math.PI;
+  const how = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#5a1a1c"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#e2c477"; g.font = "30px " + SANS; g.fillText("YOUR MUSEUM PASSPORT", 40, 70);
+    g.fillStyle = "#f3ead6"; g.font = "70px " + SERIF; g.fillText("Five exhibits.", 40, 170); g.fillText("Five stamps.", 40, 255);
+    g.fillStyle = "#c9a24a"; g.fillRect(40, 295, 200, 4);
+    g.fillStyle = "#efe4c8"; g.font = "34px " + SANS;
+    let y = 365; ["Walk to a gold ring on the floor.", "Press E to read the exhibit.", "Answer the question to earn a stamp.", "Look up at the box with the flags."].forEach((s, i) => { g.fillText((i+1) + ".  " + s, 40, y); y += 62; });
+  });
+  const hp = mesh(new THREE.PlaneGeometry(5.6, 3.5), new THREE.MeshBasicMaterial({ map:how }), 7, 2.4, RZ - 0.05); hp.rotation.y = Math.PI;
+  buildExhibits();
+}
+function buildStand(ex, st){
+  const [x, z, ry] = st;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; BUILD.add(g);
+  const wd = mat(0x3d2817);
+  mesh(box(0.12, 1.4, 0.12), wd, -0.9, 0.7, 0, g); mesh(box(0.12, 1.4, 0.12), wd, 0.9, 0.7, 0, g);
+  const b = new THREE.Group(); b.position.set(0, 1.75, 0); b.rotation.x = -0.3; g.add(b);
+  mesh(box(2.34, 1.64, 0.08), mat(0xb08a3c), 0, 0, -0.05, b);
+  mesh(new THREE.PlaneGeometry(2.2, 1.51), new THREE.MeshBasicMaterial({ map:drawPanel(ex) }), 0, 0, 0.0, b);
+}
+function timeline(g, x, y, w, items){
+  const n = items.length, step = w/(n - 1);
+  g.strokeStyle = "#1d1a16"; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke();
+  items.forEach((it, i) => {
+    const cx = x + i*step;
+    g.fillStyle = i === n - 1 ? "#8e1f23" : "#1d1a16"; g.beginPath(); g.arc(cx, y, 16, 0, 7); g.fill();
+    g.textAlign = i === 0 ? "left" : (i === n - 1 ? "right" : "center");
+    g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS; g.fillText(it[0], cx, y + 72);
+    g.fillStyle = "#4a4238"; g.font = "32px " + SANS; it[1].split("|").forEach((ln, k) => g.fillText(ln, cx, y + 118 + k*40));
+  });
+  g.textAlign = "left";
+}
+Object.assign(ART, {
+  night(g, x, y, w, h){
+    g.fillStyle = "#f8f1e0"; g.fillRect(x, y, 520, 460); g.strokeStyle = "#1d1a16"; g.lineWidth = 4; g.strokeRect(x + 10, y + 10, 500, 440);
+    g.textAlign = "center"; const cx = x + 260;
+    g.fillStyle = "#1d1a16"; g.font = "bold 44px " + SERIF; g.fillText("FORD'S THEATRE", cx, y + 70);
+    g.font = "26px " + SANS; g.fillText("Tenth Street, Washington", cx, y + 108);
+    g.fillRect(x + 80, y + 128, 360, 3);
+    g.font = "italic 30px " + SERIF; g.fillText("Friday Evening, April 14, 1865", cx, y + 178);
+    g.fillStyle = "#8e1f23"; g.font = "60px " + SERIF; g.fillText("OUR AMERICAN", cx, y + 270); g.fillText("COUSIN", cx, y + 335);
+    g.fillStyle = "#1d1a16"; g.font = "26px " + SANS; g.fillText("Starring Miss Laura Keene", cx, y + 400);
+    g.textAlign = "left"; g.font = "36px " + SANS;
+    ["Lee surrendered April 9", "The war is almost over", "About 1,700 people here", "The President is coming"].forEach((s, i) => {
+      g.fillStyle = "#8e1f23"; g.beginPath(); g.arc(x + 600, y + 52 + i*100, 12, 0, 7); g.fill();
+      g.fillStyle = "#1d1a16"; g.fillText(s, x + 630, y + 64 + i*100);
+    });
+  },
+  texas(g, x, y, w, h){
+    timeline(g, x + 20, y + 120, w - 40, [["Nov 1860", "Lincoln|elected"], ["Feb 1861", "Texas votes|to secede"], ["Mar 1861", "Sam Houston|removed"]]);
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; g.fillText("Lincoln's name was not on the ballot in Texas.", x + 20, y + 420);
+  },
+  emanc(g, x, y, w, h){
+    g.fillStyle = "#e3d3a8"; g.fillRect(x, y, 380, 460); g.strokeStyle = "#8a6c35"; g.lineWidth = 6; g.strokeRect(x + 12, y + 12, 356, 436);
+    g.fillStyle = "#1d1a16"; g.font = "bold 34px " + SERIF; g.textAlign = "center";
+    g.fillText("By the President", x + 190, y + 70); g.fillText("of the United States", x + 190, y + 110);
+    g.font = "bold 40px " + SERIF; g.fillText("A Proclamation", x + 190, y + 170); g.textAlign = "left";
+    g.fillStyle = "rgba(29,26,22,.45)"; for (let i = 0; i < 9; i++) g.fillRect(x + 40, y + 210 + i*24, 300 - (i % 3)*40, 6);
+    const rows = [["Jan 1, 1863", "Proclamation issued"], ["Jan 31, 1865", "Congress passes the 13th Amendment"], ["Dec 6, 1865", "13th Amendment ends slavery"]];
+    rows.forEach((r, i) => {
+      g.fillStyle = i === 2 ? "#8e1f23" : "#1d1a16"; g.font = "bold 40px " + SANS; g.fillText(r[0], x + 440, y + 60 + i*150);
+      g.fillStyle = "#4a4238"; g.font = "32px " + SANS; wrap(g, r[1], x + 440, y + 104 + i*150, 640, 38);
+    });
+  },
+  box(g, x, y, w, h){
+    timeline(g, x + 20, y + 110, w - 40, [["8:30 p.m.", "The Lincolns|arrive"], ["10:15 p.m.", "Booth enters|the box"], ["7:22 a.m.", "Lincoln dies,|April 15"]]);
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; g.fillText("Look up: the box with the flags is where the Lincolns sat.", x + 20, y + 420);
+  },
+  june(g, x, y, w, h){
+    g.fillStyle = "#8e1f23"; g.font = "96px " + SERIF; g.fillText("June 19, 1865", x, y + 90);
+    g.fillStyle = "#1d1a16"; g.font = "36px " + SANS; g.fillText("Galveston, Texas  ·  General Order No. 3", x, y + 150);
+    timeline(g, x + 20, y + 250, w - 40, [["Jan 1863", "Emancipation|Proclamation"], ["Apr 1865", "Lincoln is|killed"], ["Jun 1865", "Freedom announced|in Texas"]]);
+  }
+});
+
+/* ---------- European immigrants: the walkable map ---------- */
+const geoXZ = (lon, lat) => [(lon + 100.05)*5.14, -(lat - 31.2)*6];
+const TX_BORDER = [[-103.04,36.5],[-100,36.5],[-100,34.56],[-99.5,34.41],[-99.2,34.33],[-98.6,34.15],[-98.1,34.13],[-97.6,33.98],[-97.1,33.73],[-96.6,33.85],[-96,33.84],[-95.6,33.92],[-95.2,33.96],[-94.5,33.64],[-94.04,33.55],[-94.04,33.02],[-94.04,31.99],[-93.8,31.6],[-93.55,31.18],[-93.6,30.7],[-93.73,30.3],[-93.85,29.68],
+  [-94.4,29.55],[-94.8,29.3],[-95.1,29.1],[-95.6,28.75],[-96.2,28.5],[-96.6,28.3],[-97,28],[-97.2,27.7],[-97.35,27.3],[-97.4,26.9],[-97.3,26.4],[-97.15,25.95],
+  [-97.5,25.88],[-98.2,26.07],[-98.8,26.36],[-99.1,26.55],[-99.45,27],[-99.5,27.5],[-99.9,27.8],[-100.3,28.25],[-100.6,28.8],[-101,29.3],[-101.4,29.77],[-102,29.8],[-102.4,29.77],[-102.7,29.4],[-103,29],[-103.3,28.98],[-103.8,29.27],[-104.3,29.55],[-104.7,30],[-105,30.6],[-105.6,31.1],[-106.2,31.48],[-106.5,31.78],[-106.62,32],[-103.06,32]];
+const SETTLE = [
+  // [label, color, kind, data] kind "poly" (lon/lat list) or "ell" ([lon, lat, rxDeg, ryDeg])
+  ["Mexican American", "#f2d75b", "poly", [[-101.2,29.6],[-100.2,28.4],[-99.6,27.6],[-99.3,26.6],[-98,26],[-97.1,25.8],[-97.3,27.3],[-97.9,28.1],[-98.3,29.0],[-98.9,29.5],[-100.3,29.9]]],
+  ["Mexican American", "#f2d75b", "ell", [-106.2, 31.6, 0.7, 0.45]],
+  ["Anglo and African American", "#f0a070", "poly", [[-98.2,33.95],[-93.3,33.95],[-93.3,29.5],[-95.2,29.0],[-96.4,28.6],[-96.9,29.2],[-97.3,30.0],[-97.6,30.9],[-98.0,32.0]]],
+  ["Mixed", "#8cc48c", "ell", [-97.75, 30.3, 0.35, 0.3]], ["Mixed", "#8cc48c", "ell", [-95.4, 29.75, 0.45, 0.35]], ["Mixed", "#8cc48c", "ell", [-97.0, 28.8, 0.3, 0.25]],
+  ["German", "#e86a6a", "ell", [-98.6, 29.95, 0.75, 0.42]],
+  ["Polish", "#c62828", "ell", [-97.93, 28.96, 0.22, 0.18]],
+  ["Czech", "#faf1bd", "ell", [-96.9, 29.85, 0.35, 0.28]],
+  ["French / Alsatian", "#b48ad6", "ell", [-98.88, 29.36, 0.2, 0.15]], ["French / Alsatian", "#b48ad6", "ell", [-96.85, 32.78, 0.18, 0.14]],
+  ["Irish", "#b9e0c4", "ell", [-97.4, 28.2, 0.35, 0.28]],
+  ["Norwegian", "#5a8fd6", "ell", [-97.6, 31.8, 0.28, 0.22]], ["Norwegian", "#5a8fd6", "ell", [-95.9, 32.6, 0.25, 0.2]]
+];
+const MAP_CITIES = [["Austin",-97.74,30.27],["San Antonio",-98.49,29.42],["Houston",-95.37,29.76],["Galveston",-94.8,29.3],["Indianola (Karlshafen)",-96.55,28.55],["Fredericksburg",-98.87,30.27],["New Braunfels",-98.12,29.7],["Castroville",-98.88,29.36],["Panna Maria",-97.93,28.96],["San Patricio",-97.52,28.02],["Refugio",-97.28,28.3],["La Grange",-96.87,29.9],["Dallas",-96.8,32.78],["Nacogdoches",-94.65,31.6],["El Paso",-106.49,31.76],["Laredo",-99.5,27.5],["Brownsville",-97.5,25.9],["Corpus Christi",-97.4,27.8],["Victoria",-97.0,28.8],["Comfort",-98.9,29.97]];
+function drawEuropeMap(g, W, H){
+  const px = (x, z) => [(x + RX)/(2*RX)*W, (z + RZ)/(2*RZ)*H];
+  const P = (lon, lat) => { const [x, z] = geoXZ(lon, lat); return px(x, z); };
+  const ux = W/(2*RX), uz = H/(2*RZ);
+  g.fillStyle = "#e3d6b6"; g.fillRect(0, 0, W, H);
+  // Gulf of Mexico
+  g.fillStyle = "#9cc7dc"; g.beginPath();
+  const coast = TX_BORDER.slice(21, 34);
+  coast.forEach((c, i) => { const [a, b] = P(c[0], c[1]); i ? g.lineTo(a, b) : g.moveTo(a, b); });
+  const [bx, by] = P(-97.15, 25.95); g.lineTo(bx, H); g.lineTo(W, H); g.lineTo(W, P(-93.85, 29.68)[1]); g.closePath(); g.fill();
+  // Texas
+  const tx = () => { g.beginPath(); TX_BORDER.forEach((c, i) => { const [a, b] = P(c[0], c[1]); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.closePath(); };
+  tx(); g.fillStyle = "#d9cdea"; g.fill();
+  g.save(); tx(); g.clip();
+  SETTLE.forEach(([label, col, kind, d]) => {
+    g.fillStyle = col; g.beginPath();
+    if (kind === "poly") d.forEach((c, i) => { const [a, b] = P(c[0], c[1]); i ? g.lineTo(a, b) : g.moveTo(a, b); });
+    else { const [a, b] = P(d[0], d[1]); g.ellipse(a, b, d[2]*5.14*ux, d[3]*6*uz, 0, 0, Math.PI*2); }
+    g.closePath(); g.fill();
+  });
+  g.restore();
+  tx(); g.strokeStyle = "#2b2420"; g.lineWidth = 6; g.stroke();
+  // Cities
+  MAP_CITIES.forEach(([n, lon, lat]) => {
+    const [a, b] = P(lon, lat);
+    g.fillStyle = "#1d1a16"; g.beginPath(); g.arc(a, b, 7, 0, 7); g.fill();
+    g.font = "bold 26px " + SANS; g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.85)";
+    const left = ["Fredericksburg", "Castroville", "Comfort", "El Paso", "Laredo", "San Antonio"].includes(n);
+    g.textAlign = left ? "right" : "left"; const dx = left ? -12 : 12;
+    g.strokeText(n, a + dx, b + 9); g.fillText(n, a + dx, b + 9);
+  });
+  g.textAlign = "center";
+  // Neighbor and water labels
+  g.fillStyle = "rgba(29,26,22,.55)"; g.font = "bold 64px " + SERIF;
+  const lab = (t, x, z, r) => { const [a, b] = px(x, z); g.save(); g.translate(a, b); g.rotate(r || 0); g.fillText(t, 0, 0); g.restore(); };
+  lab("MEXICO", -14, 22); lab("GULF OF MEXICO", 26, 26, -0.5);
+  g.font = "bold 40px " + SERIF; lab("NEW MEXICO", -24, -18); lab("INDIAN TERRITORY", 12, -27); lab("LOUISIANA", 33.3, -4, Math.PI/2);
+  // Title
+  g.fillStyle = "#1d1a16"; g.font = "bold 58px " + SERIF; g.textAlign = "left";
+  let [tx0, ty0] = px(-33, -31); g.fillText("Cultures and Settlement", tx0, ty0 + 40); g.fillText("in Texas, 1820–1860", tx0, ty0 + 104);
+  // Legend in the Mexico corner
+  const legend = [["Anglo and African American (enslaved)", "#f0a070"], ["Mexican American", "#f2d75b"], ["German", "#e86a6a"], ["Czech", "#faf1bd"], ["Polish", "#c62828"], ["French / Alsatian", "#b48ad6"], ["Irish", "#b9e0c4"], ["Norwegian", "#5a8fd6"], ["Mixed", "#8cc48c"], ["Native American", "#d9cdea"]];
+  let [lx, ly] = px(-33.5, 16.5);
+  g.fillStyle = "rgba(255,250,240,.92)"; g.fillRect(lx, ly, 640, 60 + legend.length*44); g.strokeStyle = "#1d1a16"; g.lineWidth = 3; g.strokeRect(lx, ly, 640, 60 + legend.length*44);
+  g.fillStyle = "#1d1a16"; g.font = "bold 32px " + SANS; g.fillText("Who settled where", lx + 24, ly + 44);
+  legend.forEach(([t, c], i) => { const y = ly + 70 + i*44; g.fillStyle = c; g.fillRect(lx + 24, y, 48, 30); g.strokeRect(lx + 24, y, 48, 30); g.fillStyle = "#1d1a16"; g.font = "28px " + SANS; g.fillText(t, lx + 88, y + 25); });
+  // Compass
+  const [cx, cy] = px(-22, -8);
+  g.fillStyle = "#1d1a16"; g.beginPath(); g.moveTo(cx, cy - 90); g.lineTo(cx + 22, cy); g.lineTo(cx, cy - 18); g.lineTo(cx - 22, cy); g.closePath(); g.fill();
+  g.font = "bold 44px " + SANS; g.textAlign = "center"; g.fillText("N", cx, cy - 102); g.textAlign = "left";
+}
+function buildEurope(){
+  const tex = canvasTex(2048, 2048, drawEuropeMap);
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), new THREE.MeshBasicMaterial({ map:tex, color:0xe2e2e2 }));
+  floor.rotation.x = -Math.PI/2; BUILD.add(floor);
+  // Walls and ceiling
+  const wallM = mat(0x1f2f45), cream = mat(0xe9dfc6), gold = mat(0xc9a24a);
+  [{ x:0, z:-RZ, ry:0, len:RX*2 }, { x:0, z:RZ, ry:Math.PI, len:RX*2 }, { x:-RX, z:0, ry:Math.PI/2, len:RZ*2 }, { x:RX, z:0, ry:-Math.PI/2, len:RZ*2 }].forEach(w => {
+    const g = new THREE.Group(); g.position.set(w.x, 0, w.z); g.rotation.y = w.ry; BUILD.add(g);
+    mesh(new THREE.PlaneGeometry(w.len, WALL_H), wallM, 0, WALL_H/2, 0, g);
+    mesh(box(w.len, 0.9, 0.08), cream, 0, 0.45, 0.04, g);
+    mesh(box(w.len, 0.1, 0.12), gold, 0, 0.95, 0.06, g);
+  });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), mat(0x15191f)); ceil.rotation.x = Math.PI/2; ceil.position.y = WALL_H; BUILD.add(ceil);
+  const lightM = new THREE.MeshBasicMaterial({ color:0xfff3d6 });
+  for (let x = -28; x <= 28; x += 14) for (let z = -26; z <= 26; z += 13) mesh(box(4, 0.06, 1.4), lightM, x, WALL_H - 0.04, z);
+  // The Vereins-Kirche at Fredericksburg
+  const [fx, fz] = geoXZ(-98.87, 30.27);
+  const white = mat(0xf4efe2), slate = mat(0x6b6f74), dark = mat(0x2b2420);
+  mesh(box(3.0, 0.25, 3.0), mat(0x3d2817), fx, 0.12, fz);
+  mesh(cyl(1.15, 1.15, 1.9, 8), white, fx, 1.2, fz);
+  mesh(cyl(0.45, 1.4, 0.8, 8), slate, fx, 2.55, fz);
+  mesh(cyl(0.45, 0.45, 0.8, 8), white, fx, 3.35, fz);
+  mesh(cyl(0.04, 0.6, 0.55, 8), slate, fx, 4.02, fz);
+  mesh(box(0.5, 0.9, 0.06), dark, fx, 0.7, fz + 1.1);
+  [-1, 1].forEach(s => mesh(box(0.06, 0.6, 0.35), mat(0x2f5a3a), fx + 1.1*s, 1.3, fz));
+  ropeLine([[fx - 1.8, fz - 1.8], [fx + 1.8, fz - 1.8], [fx + 1.8, fz + 1.8], [fx - 1.8, fz + 1.8], [fx - 1.8, fz - 1.8]], 2);
+  // An immigrant ship anchored off Indianola
+  const ship = new THREE.Group(); ship.position.set(26, 0, 24); ship.rotation.y = -0.75; BUILD.add(ship);
+  const hull = mat(0x4a3220), sail = new THREE.MeshLambertMaterial({ color:0xf4efe2, side:THREE.DoubleSide });
+  mesh(box(5.2, 1.0, 1.6), hull, 0, 0.6, 0, ship);
+  const bow = mesh(cyl(0.01, 0.8, 1.4, 4), hull, 3.2, 0.6, 0, ship); bow.rotation.z = -Math.PI/2; bow.scale.set(1, 1, 1.0);
+  mesh(box(5.0, 0.08, 1.4), mat(0x8a6a4a), 0, 1.12, 0, ship);
+  [-1.2, 1.1].forEach((x, i) => { mesh(cyl(0.07, 0.08, 4.4 - i*0.4, 6), mat(0x5a4632), x, 3.3, 0, ship); const sl = mesh(new THREE.PlaneGeometry(1.9, 2.2 - i*0.2), sail, x + 0.05, 3.5, 0, ship); sl.rotation.y = Math.PI/2; });
+  mesh(box(0.05, 0.05, 3.6), mat(0x5a4632), -1.2, 2.5, 0, ship);
+  ropeLine([[22.6, 21.2], [29.4, 21.2], [29.4, 26.8], [22.6, 26.8], [22.6, 21.2]], 3);
+  buildExhibits();
+}
+Object.assign(ART, {
+  arrive(g, x, y, w, h){
+    g.fillStyle = "#4f7f8f"; g.fillRect(x, y + 300, 480, 100);
+    g.fillStyle = "#4a3220"; g.beginPath(); g.moveTo(x + 60, y + 300); g.lineTo(x + 420, y + 300); g.lineTo(x + 380, y + 360); g.lineTo(x + 100, y + 360); g.fill();
+    g.fillStyle = "#f4efe2"; g.fillRect(x + 150, y + 110, 100, 170); g.fillRect(x + 280, y + 140, 90, 140);
+    g.fillStyle = "#1d1a16"; g.fillRect(x + 196, y + 80, 8, 225); g.fillRect(x + 322, y + 110, 8, 195);
+    g.font = "bold 48px " + SERIF; g.fillText("1840s – 1850s", x + 560, y + 70);
+    g.font = "38px " + SANS; ["Cheap land", "Better jobs and farms", "Political and religious freedom"].forEach((s, i) => {
+      g.fillStyle = "#8e1f23"; g.beginPath(); g.arc(x + 575, y + 150 + i*90, 12, 0, 7); g.fill(); g.fillStyle = "#1d1a16"; g.fillText(s, x + 605, y + 163 + i*90);
+    });
+  },
+  german(g, x, y, w, h){
+    timeline(g, x + 20, y + 60, 480, [["1845", "New|Braunfels"], ["1846", "Fredericks-|burg"]]);
+    g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SERIF; g.fillText("Still in Texas today:", x + 600, y + 50);
+    g.font = "36px " + SANS; ["Bratwurst, pretzels, sauerkraut", "The waltz", "Oktoberfest and Wurstfest", "Lutheran churches"].forEach((s, i) => {
+      g.fillStyle = "#e86a6a"; g.fillRect(x + 600, y + 92 + i*80, 26, 26); g.fillStyle = "#1d1a16"; g.fillText(s, x + 645, y + 116 + i*80);
+    });
+  },
+  czech(g, x, y, w, h){
+    [["Kolaches", 0], ["Polka", 1], ["Accordion", 2]].forEach(([t, i]) => {
+      const cx = x + 190 + i*380, cy = y + 170;
+      g.fillStyle = "#efe4c8"; g.beginPath(); g.arc(cx, cy, 120, 0, 7); g.fill(); g.strokeStyle = "#1d1a16"; g.lineWidth = 4; g.stroke();
+      if (i === 0){ g.fillStyle = "#e3b65f"; g.beginPath(); g.arc(cx, cy, 80, 0, 7); g.fill(); g.fillStyle = "#7a1f3d"; g.beginPath(); g.arc(cx, cy, 40, 0, 7); g.fill(); }
+      if (i === 1){ g.fillStyle = "#1d1a16"; [[-30, 20], [30, -10]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(cx + dx, cy + dy + 30, 22, 16, -0.4, 0, 7); g.fill(); g.fillRect(cx + dx + 16, cy + dy - 60, 7, 90); }); }
+      if (i === 2){ g.fillStyle = "#8e1f23"; g.fillRect(cx - 80, cy - 50, 40, 100); g.fillRect(cx + 40, cy - 50, 40, 100); g.fillStyle = "#1d1a16"; for (let k = 0; k < 8; k++) g.fillRect(cx - 40 + k*10, cy - 46 + (k % 2)*6, 5, 92 - (k % 2)*12); }
+      g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS; g.textAlign = "center"; g.fillText(t, cx, cy + 175); g.textAlign = "left";
+    });
+  },
+  polish(g, x, y, w, h){
+    timeline(g, x + 20, y + 120, w - 40, [["1844", "Castroville|(French Alsatians)"], ["1854", "Panna Maria|(Silesian Poles)"]]);
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; g.fillText("Panna Maria: oldest permanent Polish settlement in the U.S.", x + 20, y + 400);
+  },
+  irish(g, x, y, w, h){
+    timeline(g, x + 20, y + 120, w - 40, [["1829", "San Patricio|founded"], ["1834", "Refugio|colony"], ["1845", "Potato famine|begins"]]);
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; g.fillText("Many famine refugees settled in Galveston and Houston.", x + 20, y + 400);
+  }
+});
+
+/* ---------- Galveston, 1900 ---------- */
+function gableGeo(w, h, len){
+  const k = "gable" + w + "," + h + "," + len; if (GEOS[k]) return GEOS[k];
+  const sh = new THREE.Shape(); sh.moveTo(-w/2, 0); sh.lineTo(w/2, 0); sh.lineTo(0, h); sh.lineTo(-w/2, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth:len, bevelEnabled:false }); g.translate(0, 0, -len/2);
+  return GEOS[k] = g;
+}
+function galvHouse(x, z, ry, o){
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; BUILD.add(g);
+  const wall = mat(o.color), trim = mat(0xf7f3ea), pier = mat(0x6b5a48), glass = mat(0x2b3440), wood = mat(0x8a6a4a), roofM = mat(o.roof || 0x5b4a44);
+  const P = 1.2, H = o.stories === 2 ? 6.0 : 3.4, W = 6, D = 6.5, fz = D/2 + 0.02;
+  [-2.7, 0, 2.7].forEach(px => [-2.9, 0, 2.9].forEach(pz => mesh(box(0.3, P, 0.3), pier, px, P/2, pz, g)));
+  mesh(box(W, H, D), wall, 0, P + H/2, 0, g);
+  mesh(gableGeo(W + 0.6, 2.3, D + 0.5), roofM, 0, P + H, 0, g);
+  mesh(box(W + 0.1, 0.18, D + 0.1), trim, 0, P + H, 0, g);
+  mesh(box(W, 0.15, 2), wood, 0, P, D/2 + 1, g);
+  mesh(box(W + 0.3, 0.12, 2.3), roofM, 0, P + 3.0, D/2 + 1.1, g);
+  [-2.85, -0.95, 0.95, 2.85].forEach(cx => mesh(box(0.14, 2.9, 0.14), trim, cx, P + 1.5, D/2 + 1.9, g));
+  mesh(box(W, 0.08, 0.08), trim, -0, P + 0.9, D/2 + 1.95, g);
+  [[0.2, 3.1], [0.6, 2.7], [1.0, 2.3]].forEach(([y, zz]) => mesh(box(1.4, 0.2, 0.45), wood, 0, y, D/2 + zz, g));
+  [-1.8, 1.8].forEach(wx => { mesh(box(1.0, 1.5, 0.06), glass, wx, P + 1.7, fz, g); mesh(box(1.2, 0.12, 0.08), trim, wx, P + 2.52, fz + 0.01, g); });
+  mesh(box(0.9, 2.1, 0.06), mat(0x5a3d26), 0, P + 1.05, fz, g);
+  if (o.stories === 2){ [-1.8, 0, 1.8].forEach(wx => { mesh(box(0.9, 1.4, 0.06), glass, wx, P + 4.5, fz, g); mesh(box(1.1, 0.12, 0.08), trim, wx, P + 5.27, fz + 0.01, g); }); }
+  [-1, 1].forEach(s => [-1.5, 1.5].forEach(wz => mesh(box(0.06, 1.4, 0.9), glass, s*(W/2 + 0.02), P + 1.7, wz, g)));
+  if (o.dynamic){ g.userData.dynamic = true; mergeStatic(g); g.userData.base = { x, z, ry }; }
+  return g;
+}
+function galvPalm(x, z){
+  const p = new THREE.Group(); p.position.set(x, 0, z); p.userData.dynamic = true; BUILD.add(p);
+  const bark = mat(0x7a6448), leaf = mat(0x4f7a3a);
+  for (let i = 0; i < 5; i++) mesh(cyl(0.2 - i*0.02, 0.24 - i*0.02, 1.5, 7), bark, i*0.08, 0.75 + i*1.45, 0, p);
+  const fr = new THREE.Group(); fr.position.set(0.4, 7.3, 0); fr.userData.dynamic = true; p.add(fr);
+  for (let i = 0; i < 8; i++){
+    const a = i/8*Math.PI*2, l = new THREE.Group(); l.rotation.y = a; fr.add(l);
+    const m = mesh(box(2.6, 0.05, 0.45), leaf, 1.2, -0.35, 0, l); m.rotation.z = -0.35;
+  }
+  mergeStatic(p); mergeStatic(fr);
+  STORM.palms.push({ p, fr, ph:Math.random()*6 });
+}
+function speckleTex(base, dots, n){
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < n; i++){ g.fillStyle = dots[i % dots.length]; g.fillRect((i*73) % w, (i*151 + (i*i) % 97) % h, 2 + i % 3, 2 + (i*7) % 3); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function buildGalveston(){
+  STORM.palms = []; STORM.houses = []; STORM.debris = [];
+  // Ground: crushed-shell street, plank sidewalks, sandy yards, beach and Gulf
+  const st = speckleTex("#b4a88d", ["#cfc5ae", "#968a70", "#a89c82"], 900); st.repeat.set(4, 14);
+  const street = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 110), new THREE.MeshLambertMaterial({ map:st })); street.rotation.x = -Math.PI/2; street.position.z = -25; BUILD.add(street);
+  const pt = plankTex(["#8a6a4a", "#7d5f42", "#94724f"], "rgba(40,24,12,.5)"); pt.repeat.set(1, 14);
+  [-1, 1].forEach(s => {
+    const sw = new THREE.Mesh(new THREE.PlaneGeometry(3, 110), new THREE.MeshLambertMaterial({ map:pt })); sw.rotation.x = -Math.PI/2; sw.position.set(7.7*s, 0.02, -25); BUILD.add(sw);
+    const yd = new THREE.Mesh(new THREE.PlaneGeometry(60, 110), mat(0xb3aa7c)); yd.rotation.x = -Math.PI/2; yd.position.set((9.2 + 30)*s, 0.005, -25); BUILD.add(yd);
+    mesh(box(0.08, 0.08, 46), mat(0xf7f3ea), 9.4*s, 0.75, 0);
+    mesh(box(0.08, 0.08, 46), mat(0xf7f3ea), 9.4*s, 0.35, 0);
+    for (let z = -23; z <= 23; z += 0.5) mesh(box(0.08, 0.9, 0.12), mat(0xf7f3ea), 9.42*s, 0.45, z);
+  });
+  [-0.7, 0.7].forEach(x => mesh(box(0.1, 0.05, 110), mat(0x3a3a3a), x, 0.03, -25));
+  const sand = new THREE.Mesh(new THREE.PlaneGeometry(160, 14), mat(0xdcc99a)); sand.rotation.x = -Math.PI/2; sand.position.set(0, 0.01, 31); BUILD.add(sand);
+  const wt = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = "#4f7f8f"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 3;
+    for (let i = 0; i < 14; i++){ g.beginPath(); const y = i*19 + 6; g.moveTo(0, y); for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x*0.08 + i)*4); g.stroke(); }
+  });
+  wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(14, 8);
+  const gulf = new THREE.Mesh(new THREE.PlaneGeometry(220, 120), new THREE.MeshLambertMaterial({ map:wt })); gulf.rotation.x = -Math.PI/2; gulf.position.set(0, -0.05, 96); gulf.userData.dynamic = true; BUILD.add(gulf);
+  STORM.gulf = gulf; STORM.gulfTex = wt;
+  // Flood water (rises during the storm)
+  const ft = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = "#6b6a52"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(235,230,210,.35)"; g.lineWidth = 3;
+    for (let i = 0; i < 18; i++){ g.beginPath(); const y = i*14 + 4; g.moveTo(0, y); for (let x = 0; x <= w; x += 12) g.lineTo(x, y + Math.sin(x*0.11 + i*2)*3); g.stroke(); }
+  });
+  ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(30, 30);
+  const flood = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshLambertMaterial({ map:ft, transparent:true, opacity:0.92 }));
+  flood.rotation.x = -Math.PI/2; flood.userData.dynamic = true; flood.visible = false; BUILD.add(flood);
+  STORM.flood = flood; STORM.floodTex = ft;
+
+  // Houses. The four across from the hotel balcony can collapse.
+  const colors = [0xf2efe6, 0xe9d8a6, 0xbfd3d6, 0xc9d1b8, 0xe8c8b8, 0xd9d4e8];
+  const roofs = [0x5b4a44, 0x4a5560, 0x6b4a3a];
+  let ci = 0;
+  [[-1, -28], [-1, -20], [-1, -12], [-1, 12], [-1, 20], [1, -28], [1, -20], [1, -12], [1, -4], [1, 4], [1, 12], [1, 20]].forEach(([s, z], i) => {
+    const dyn = s === 1 && z >= -12 && z <= 12;
+    const h = galvHouse(13.2*s, z, -Math.PI/2*s, { color:colors[ci++ % colors.length], roof:roofs[i % 3], stories:(i % 3 === 1) ? 2 : 1, dynamic:dyn });
+    if (dyn) STORM.houses.push({ g:h, at:[72, 79, 86, 93][STORM.houses.length], tilt:(STORM.houses.length % 2 ? 0.5 : 0.42) });
+  });
+  // The brick hotel with a second-floor balcony (where the class shelters)
+  const brick = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = "#8a3f2c"; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 16; r++) for (let c = 0; c < 9; c++){
+      g.fillStyle = ["#93452f", "#7e3826", "#9a4c34"][(r + c) % 3];
+      g.fillRect(c*32 + (r % 2)*16 - 16, r*16, 30, 14);
+    }
+  });
+  brick.wrapS = brick.wrapT = THREE.RepeatWrapping; brick.repeat.set(4, 6);
+  const hotel = new THREE.Mesh(new THREE.BoxGeometry(8, 12.5, 14), new THREE.MeshLambertMaterial({ map:brick }));
+  hotel.position.set(-13.6, 6.25, 0); BUILD.add(hotel);
+  const stone = mat(0xe3d8bf), glass = mat(0x2b3440);
+  mesh(box(8.6, 0.5, 14.6), stone, -13.6, 12.6, 0);
+  // Windows are one-sided panes, so the class can see out through the wall from the balcony
+  const pane = (w, h, y, z, m) => { const o = mesh(new THREE.PlaneGeometry(w, h), m, -9.58, y, z); o.rotation.y = Math.PI/2; };
+  for (let z = -5.5; z <= 5.5; z += 2.2){
+    pane(1.2, 2.4, 1.6, z, glass);
+    pane(0.9, 2.0, 7.0, z, glass); pane(1.1, 0.2, 8.1, z, stone);
+    pane(0.9, 1.6, 10.1, z, glass); pane(1.1, 0.2, 11.0, z, stone);
+  }
+  const sign = canvasTex(512, 96, (g, w, h) => { g.fillStyle = "#1d1a16"; g.fillRect(0, 0, w, h); g.fillStyle = "#e2c477"; g.font = "60px " + SERIF; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("HOTEL", w/2, h/2 + 3); });
+  const sm = mesh(new THREE.PlaneGeometry(3.2, 0.6), new THREE.MeshBasicMaterial({ map:sign }), -9.5, 3.6, 0); sm.rotation.y = Math.PI/2;
+  // Balcony
+  const deck = mat(0x6e4a2c), rail = mat(0xf2efe6);
+  mesh(box(2.8, 0.3, 12.6), deck, -8.2, 5.45, 0);
+  [-6, -3, 0, 3, 6].forEach(z => mesh(cyl(0.11, 0.11, 5.3, 8), rail, -6.95, 2.65, z));
+  mesh(box(0.1, 0.1, 12.6), rail, -6.85, 6.6, 0);
+  for (let z = -6.2; z <= 6.21; z += 0.4) mesh(box(0.06, 1.0, 0.06), rail, -6.85, 6.1, z);
+  [-6.3, 6.3].forEach(z => { mesh(box(2.8, 0.1, 0.1), rail, -8.2, 6.6, z); for (let x = -9.4; x <= -7.0; x += 0.4) mesh(box(0.06, 1.0, 0.06), rail, x, 6.1, z); });
+  // Telegraph poles and wires, gas lamps
+  const poleM = mat(0x5a4632);
+  const polesZ = [-20, -10, 0, 10, 20];
+  polesZ.forEach(z => { mesh(cyl(0.12, 0.15, 8, 7), poleM, 8.7, 4, z); mesh(box(0.12, 0.12, 2.2), poleM, 8.7, 7.4, z); });
+  const wireM = new THREE.LineBasicMaterial({ color:0x1d1a16 });
+  [-0.9, 0, 0.9].forEach(dz => {
+    const pts = [];
+    for (let i = 0; i < polesZ.length - 1; i++) for (let k = 0; k <= 8; k++){ const z = polesZ[i] + (polesZ[i+1] - polesZ[i])*k/8; pts.push(new THREE.Vector3(8.7 + dz*0.05, 7.5 - Math.sin(Math.PI*k/8)*0.5, z + dz)); }
+    BUILD.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wireM));
+  });
+  const glow = new THREE.MeshBasicMaterial({ color:0xffe7b0 });
+  [[-8.7, -18], [-8.7, 12], [-8.7, 20], [8.7, -15], [8.7, 5], [8.7, 15]].forEach(([x, z]) => { mesh(cyl(0.07, 0.09, 3.2, 6), mat(0x2b2b2b), x, 1.6, z); mesh(box(0.4, 0.5, 0.4), glow, x, 3.4, z); mesh(box(0.5, 0.08, 0.5), mat(0x2b2b2b), x, 3.7, z); });
+  // Storm surge marker
+  const mk = canvasTex(64, 1024, (g, w, h) => {
+    g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, h);
+    const ftU = h/18;
+    for (let f = 0; f <= 18; f++){ g.fillStyle = "#1d1a16"; g.fillRect(0, h - f*ftU - 2, f % 5 === 0 ? w : w*0.4, 3); }
+    g.fillStyle = "#8e1f23"; g.fillRect(0, h - 15*ftU - 6, w, 12);
+    g.font = "bold 20px " + SANS; g.textAlign = "center"; g.fillStyle = "#1d1a16";
+    [5, 10, 15].forEach(f => g.fillText(f + " ft", w/2, h - f*ftU - 10));
+  });
+  const marker = mesh(new THREE.PlaneGeometry(0.4, 6), new THREE.MeshBasicMaterial({ map:mk, side:THREE.DoubleSide }), 6.95, 3, -8.5);
+  marker.rotation.y = -Math.PI/2;
+  mesh(box(0.18, 6.2, 0.18), mat(0x3a332a), 7.08, 3.1, -8.5);
+  // Palms
+  [[-11.4, -16], [11.6, -8.2], [-11.6, 15.6], [11.3, 16.4], [-11.2, -24]].forEach(([x, z]) => galvPalm(x, z));
+  // Flying and floating debris
+  const plank = mat(0x8a6a4a);
+  for (let i = 0; i < 14; i++){
+    const d = new THREE.Mesh(box(1.6 + (i % 3)*0.4, 0.12, 0.35), i % 4 ? plank : mat(0xe9d8a6));
+    d.userData.dynamic = true; d.visible = false; BUILD.add(d);
+    STORM.debris.push({ m:d, x:30 - i*4, y:3 + (i*1.7) % 6, z:-18 + (i*7) % 36, s:0.6 + (i % 5)*0.15, r:i });
+  }
+  // Aftermath wreckage (shown after the water goes down)
+  const after = new THREE.Group(); after.userData.dynamic = true; after.visible = false; BUILD.add(after);
+  [[2.5, 9], [-3, 16], [4, -14], [-4.5, -20], [5, 1]].forEach(([x, z], k) => {
+    for (let i = 0; i < 8; i++){
+      const p = mesh(box(1.8 + (i % 3)*0.5, 0.14, 0.32), i % 3 ? plank : mat(colors[(i + k) % colors.length]), x + Math.sin(i*2.1)*0.8, 0.1 + (i % 4)*0.12, z + Math.cos(i*1.7)*0.9, after);
+      p.rotation.set((i % 2)*0.3, i*0.9, (i % 3 - 1)*0.25);
+    }
+  });
+  const fallen = mesh(cyl(0.12, 0.15, 8, 7), poleM, 4.8, 0.2, 10, after); fallen.rotation.z = Math.PI/2; fallen.rotation.y = 0.5;
+  const roofPiece = mesh(gableGeo(6.6, 2.3, 4), mat(0x4a5560), -2.5, 0.0, 6, after); roofPiece.rotation.set(0.15, 0.7, 0.35);
+  mergeStatic(after); STORM.after = after;
+  // Rain
+  const N = 1400, rp = new Float32Array(N*6);
+  STORM.drops = [];
+  for (let i = 0; i < N; i++) STORM.drops.push([(Math.random() - 0.5)*36, Math.random()*16, (Math.random() - 0.5)*36]);
+  const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
+  const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color:0xc9d3dc, transparent:true, opacity:0 }));
+  rain.frustumCulled = false; rain.userData.dynamic = true; rain.visible = false; BUILD.add(rain);
+  STORM.rain = rain;
+  buildExhibits();
+}
+
+/* ---------- The storm show ---------- */
+const STORM = { palms:[], houses:[], debris:[], flash:0, bolt:0, phase:null };
+const STORM_KEYS = {
+  water: [[0, 0], [14, 0], [36, 0.35], [60, 1.6], [85, 5.0], [100, 5.0], [116, 0.4], [118, 0.06]],
+  wind:  [[0, 0.1], [14, 0.25], [36, 0.5], [60, 0.75], [75, 1], [100, 1], [116, 0.3], [118, 0.08]],
+  rain:  [[0, 0], [14, 0.12], [36, 0.5], [60, 0.85], [75, 1], [100, 1], [116, 0.3], [118, 0]],
+  dark:  [[0, 0], [14, 0.25], [36, 0.5], [60, 0.75], [75, 0.95], [100, 0.95], [116, 0.6], [118, 0.35]]
+};
+const CAPTIONS = [
+  { t:0,   when:"Saturday, September 8, 1900 · Morning", text:"Galveston is one of the richest cities in Texas and its busiest port. But the whole island sits less than 9 feet above the sea, and there is no seawall." },
+  { t:14,  when:"Late morning", text:"Waves from the Gulf are washing into the streets. Some people walk down to the beach to watch. Most don't realize a major hurricane is coming." },
+  { t:36,  when:"Early afternoon", text:"The wind is howling and the water is rising fast. Thousands of people crowd into strong brick buildings like this hotel to escape the flood." },
+  { t:52,  when:"Afternoon", text:"Weather Bureau chief Isaac Cline wrote that he went along the beach warning people to get to higher ground. The bridges to the mainland are already under water." },
+  { t:66,  when:"Evening", text:"Winds of more than 130 miles per hour tear at the island. The weather instruments blow away, so no one knows the top speed. Houses begin to break apart." },
+  { t:84,  when:"Around 8:00 p.m.", text:"The storm surge rises more than 15 feet, higher than the first floor of most houses. Whole blocks of homes are knocked off their foundations." },
+  { t:100, when:"Late that night", text:"After midnight the wind finally weakens, and the water slowly flows back into the Gulf." },
+  { t:118, when:"Sunday, September 9, 1900", text:"At least 6,000 people on the island have died. It is still the deadliest natural disaster in U.S. history. About 3,600 homes are gone. Explore the exhibits to learn how Galveston rebuilt." }
+];
+const SHOW_END = 150;
+let SHELTER = false;
+function keyAt(keys, t){
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]){ const a = keys[i-1], b = keys[i]; return a[1] + (b[1] - a[1])*(t - a[0])/(b[0] - a[0]); }
+  return keys[keys.length - 1][1];
+}
+function showTime(){ return S.show ? Math.max(0, (Date.now() + NET.skew - S.show.start)/1000) : -1; }
+function floorY(x, z){ return (SHELTER && x < -6.7 && Math.abs(z) < 6.4) ? 5.6 : 0; }
+function shelterSpot(id, i){
+  let h = i == null ? 0 : i*2654435761 >>> 0; const sid = id || ""; for (let k = 0; k < sid.length; k++) h = (h*31 + sid.charCodeAt(k)) >>> 0;
+  return { x:-9.2 + (h % 3)*0.95, z:-5.6 + ((h >>> 3) % 12)*1.0 };
+}
+function streetSpot(){ return { x:(Math.random() - 0.5)*8, z:-3 + (Math.random() - 0.5)*8 }; }
+function enterPhase(k){
+  const was = STORM.phase; STORM.phase = k;
+  if (!S.inGame) { SHELTER = (k === 1); return; }
+  if (k === 1){
+    SHELTER = true; closeModal();
+    const sp = shelterSpot(S.id); S.x = sp.x; S.z = sp.z; S.ry = Math.PI/2; S.camYaw = Math.PI/2; S.camPitch = 0.3; S.camDist = 2.8;
+    bots.forEach((b, i) => { const p = shelterSpot(b.id, i + 1); b.o.x = b.o.tx = p.x; b.o.z = b.o.tz = p.z; b.o.ry = b.o.try = Math.PI/2; b.goal = null; });
+    if (was === 0) toast("Take shelter! Everyone is moving up to the hotel balcony.", 3500);
+  } else if (SHELTER){
+    SHELTER = false;
+    const sp = streetSpot(); S.x = sp.x; S.z = sp.z; S.ry = 0; S.camYaw = 0; S.camDist = 6.2;
+    bots.forEach(b => { const p = streetSpot(); b.o.x = b.o.tx = p.x; b.o.z = b.o.tz = p.z; b.goal = null; b.wait = 2 + Math.random()*5; });
+  }
+  NET.dirty = true;
+  if (S.me) camera.position.set(S.x - Math.sin(S.camYaw)*5, floorY(S.x, S.z) + 3.5, S.z - Math.cos(S.camYaw)*5);
+}
+const SKY_DAY = new THREE.Color(0x9cc3dc), SKY_STORM = new THREE.Color(0x3a424a), SKY_FLASH = new THREE.Color(0xe6ecf4), _sky = new THREE.Color();
+function stormTick(dt){
+  const t = showTime(), live = t >= 0;
+  const water = live ? keyAt(STORM_KEYS.water, t) : 0, wind = live ? keyAt(STORM_KEYS.wind, t) : 0.08;
+  const rain = live ? keyAt(STORM_KEYS.rain, t) : 0, dark = live ? keyAt(STORM_KEYS.dark, t) : 0;
+  const now = performance.now()/1000;
+  // Phase changes (shelter / aftermath)
+  const k = !live ? -1 : (t < 36 ? 0 : (t < 118 ? 1 : 2));
+  if (k !== STORM.phase) enterPhase(k);
+  // Lightning
+  if (live && t > 58 && t < 102 && (STORM.bolt -= dt) <= 0){ STORM.flash = 1; STORM.bolt = 1.5 + Math.random()*4; setTimeout(thunder, 250 + Math.random()*700); }
+  STORM.flash = Math.max(0, STORM.flash - dt*4);
+  const fl = STORM.flash > 0.5 || (STORM.flash > 0.2 && STORM.flash < 0.3) ? STORM.flash : 0;
+  // Sky, fog, light
+  _sky.copy(SKY_DAY).lerp(SKY_STORM, dark).lerp(SKY_FLASH, fl*0.8);
+  scene.background.copy(_sky); scene.fog.color.copy(_sky);
+  scene.fog.near = 40 - rain*28; scene.fog.far = 130 - rain*75;
+  hemi.intensity = 0.95*(1 - 0.55*dark) + fl*1.1; sun.intensity = 0.7*(1 - 0.8*dark) + fl*0.6;
+  // Water
+  const f = STORM.flood;
+  f.visible = water > 0.02;
+  f.position.y = water + Math.sin(now*1.3)*0.05*wind;
+  f.material.opacity = water < 0.2 ? 0.4 : 0.92;
+  STORM.floodTex.offset.x += dt*0.05*(0.3 + wind*2); STORM.floodTex.offset.y += dt*0.02*wind;
+  STORM.gulfTex.offset.y -= dt*(0.01 + wind*0.05);
+  STORM.gulf.position.y = -0.05 + Math.sin(now*0.8)*0.04*(1 + wind*4);
+  // Houses
+  STORM.houses.forEach(h => {
+    const b = h.g.userData.base, p = live ? Math.min(1, Math.max(0, (t - h.at)/3.5)) : 0;
+    const shake = live && t > h.at - 4 && p < 1 ? Math.sin(now*40 + b.z)*0.02*(1 - p) : 0;
+    h.g.rotation.set(0, b.ry, h.tilt*p*(p < 1 ? 1 : 1) + shake);
+    h.g.position.set(b.x + 1.2*p, -1.3*p, b.z + 0.6*p);
+  });
+  // Palms bend in the wind
+  STORM.palms.forEach(pm => {
+    pm.p.rotation.z = -wind*0.18 + Math.sin(now*1.5 + pm.ph)*0.02*(1 + wind*3);
+    pm.fr.rotation.z = -wind*0.35 + Math.sin(now*(2 + wind*6) + pm.ph)*0.06*(1 + wind*4);
+  });
+  // Debris: flying in high wind, floating once the water is deep
+  STORM.debris.forEach(d => {
+    const on = live && t < 116 && (wind > 0.6 || water > 0.8);
+    d.m.visible = on; if (!on) return;
+    if (water > 0.8){ d.x -= dt*(1.5 + wind*2)*d.s; d.y = water + 0.06; d.m.rotation.set(0, d.r + now*0.3*d.s, Math.sin(now + d.r)*0.08); }
+    else { d.x -= dt*(10 + wind*14)*d.s; d.y += Math.sin(now*3 + d.r)*dt*2; d.m.rotation.set(now*3*d.s, d.r, now*5*d.s); }
+    if (d.x < -26){ d.x = 26 + Math.random()*10; d.z = -20 + Math.random()*40; d.y = 2 + Math.random()*6; }
+    d.m.position.set(d.x, d.y, d.z);
+  });
+  STORM.after.visible = live && t >= 108;
+  // Rain streaks around the camera
+  const r = STORM.rain; r.visible = rain > 0.01;
+  if (r.visible){
+    r.material.opacity = 0.25 + rain*0.45;
+    const a = r.geometry.attributes.position.array, sx = -wind*0.9, fall = 26*dt, cx = camera.position.x, cz = camera.position.z;
+    const n = Math.floor(STORM.drops.length*Math.min(1, rain*1.1));
+    for (let i = 0; i < STORM.drops.length; i++){
+      const d = STORM.drops[i];
+      d[1] -= fall; d[0] += sx*fall*0.6;
+      if (d[1] < 0){ d[1] += 16; d[0] = (Math.random() - 0.5)*36; }
+      const j = i*6;
+      if (i >= n){ a[j] = a[j+1] = a[j+2] = a[j+3] = a[j+4] = a[j+5] = 0; continue; }
+      a[j] = cx + d[0]; a[j+1] = d[1]; a[j+2] = cz + d[2];
+      a[j+3] = cx + d[0] - sx*0.5; a[j+4] = d[1] + 0.7; a[j+5] = cz + d[2];
+    }
+    r.geometry.attributes.position.needsUpdate = true;
+  }
+  // Narration
+  const cap = $("caption");
+  if (S.inGame){
+    let c = null;
+    if (!live) c = { when:"Galveston, Texas · September 8, 1900", text: S.role === "teacher" ? "Walk the street with your class. When everyone is here, press Start the storm in your panel." : "Explore the street. When your teacher starts the storm, stay with your class and watch." };
+    else if (t < SHOW_END) for (const cc of CAPTIONS) if (t >= cc.t) c = cc;
+    if (c){ if (cap.dataset.k !== c.text){ cap.dataset.k = c.text; cap.innerHTML = '<div class="when">' + esc(c.when) + "</div>" + esc(c.text); } cap.classList.remove("hidden"); }
+    else cap.classList.add("hidden");
+  }
+  audioTick(wind, rain);
+}
+function resetAtmosphere(){
+  SHELTER = false; STORM.phase = null;
+  scene.background.set(0x1a1714); scene.fog.color.set(0x1a1714); scene.fog.near = (G && G.fogNear) || 30; scene.fog.far = (G && G.fogFar) || Math.max(60, RZ*3);
+  hemi.intensity = 0.85; sun.intensity = 0.55;
+  $("caption").classList.add("hidden");
+  audioTick(0, 0);
+}
+
+/* ---------- Storm sound (made in the browser, no files) ---------- */
+const AUD = { ctx:null, on:true };
+function audioInit(){
+  if (AUD.ctx) { try{ AUD.ctx.resume(); }catch(e){} return; }
+  try{
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ctx = new C(), len = ctx.sampleRate*2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random()*2 - 1;
+    const mk = (type, freq) => { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; const g = ctx.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(); return { f, g }; };
+    const w = mk("lowpass", 400), r = mk("highpass", 2500);
+    Object.assign(AUD, { ctx, buf, wf:w.f, wg:w.g, rg:r.g });
+  }catch(e){}
+}
+function audioTick(wind, rain){
+  if (!AUD.ctx) return;
+  const on = AUD.on && S.inGame && G && G.storm, n = AUD.ctx.currentTime;
+  AUD.wg.gain.setTargetAtTime(on ? wind*wind*0.5 : 0, n, 0.4);
+  AUD.wf.frequency.setTargetAtTime(200 + wind*800 + Math.sin(n*0.9)*150*wind, n, 0.3);
+  AUD.rg.gain.setTargetAtTime(on ? rain*0.1 : 0, n, 0.4);
+}
+function thunder(){
+  if (!AUD.ctx || !AUD.on || !G.storm) return;
+  try{
+    const ctx = AUD.ctx, s = ctx.createBufferSource(); s.buffer = AUD.buf;
+    const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 160;
+    const g = ctx.createGain(), n = ctx.currentTime;
+    g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(1.2, n + 0.06); g.gain.exponentialRampToValueAtTime(0.001, n + 2.8);
+    s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(n, Math.random()); s.stop(n + 2.9);
+  }catch(e){}
+}
+Object.assign(ART, {
+  island(g, x, y, w, h){
+    g.fillStyle = "#1d1a16"; g.font = "bold 84px " + SERIF; g.fillText("37,000 people", x, y + 80);
+    g.font = "36px " + SANS; g.fillText("Busiest port in Texas · \"Wall Street of the Southwest\"", x, y + 135);
+    const by = y + 380;
+    g.fillStyle = "#4f7f8f"; g.fillRect(x, by - 10, w, 90);
+    g.fillStyle = "#dcc99a"; g.beginPath(); g.moveTo(x + 160, by); g.quadraticCurveTo(x + w/2, by - 110, x + w - 160, by); g.fill();
+    g.strokeStyle = "#8e1f23"; g.lineWidth = 4; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(x + 120, by - 70); g.lineTo(x + w - 120, by - 70); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#8e1f23"; g.font = "bold 32px " + SANS; g.fillText("Highest point: under 9 feet", x + w/2 - 200, by - 90);
+    g.fillStyle = "#efe4c8"; g.font = "30px " + SANS; g.fillText("Gulf of Mexico", x + 20, by + 50);
+  },
+  warn(g, x, y, w, h){
+    g.font = "bold 64px " + SANS;
+    ["Radar", "Radio", "Satellites"].forEach((s, i) => {
+      const yy = y + 80 + i*110; g.fillStyle = "#6b6255"; g.fillText(s, x, yy);
+      g.strokeStyle = "#8e1f23"; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 10, yy - 22); g.lineTo(x + g.measureText(s).width + 10, yy - 22); g.stroke();
+    });
+    g.fillStyle = "#1d1a16"; g.font = "bold 48px " + SERIF; g.fillText("1900: only the", x + 520, y + 140); g.fillText("telegraph", x + 520, y + 200);
+    g.font = "34px " + SANS; g.fillStyle = "#4a4238"; wrap(g, "Forecasters guessed the storm would miss Texas.", x + 520, y + 280, 560, 42);
+  },
+  storm(g, x, y, w, h){
+    [["130+ mph", "winds"], ["15+ feet", "storm surge"], ["6,000+", "people died"], ["3,600", "homes destroyed"]].forEach((s, i) => {
+      const cx = x + (i % 2)*(w/2), cy = y + Math.floor(i/2)*220;
+      g.fillStyle = i === 2 ? "#8e1f23" : "#1d1a16"; g.font = "bold 84px " + SERIF; g.fillText(s[0], cx, cy + 90);
+      g.fillStyle = "#4a4238"; g.font = "36px " + SANS; g.fillText(s[1], cx, cy + 140);
+    });
+  },
+  rebuild(g, x, y, w, h){
+    timeline(g, x + 20, y + 120, w - 40, [["1900", "The great|storm"], ["1904", "Seawall|finished"], ["1911", "City raised|up to 17 ft"], ["1915", "Seawall holds|in a new storm"]]);
+  },
+  govt(g, x, y, w, h){
+    g.fillStyle = "#1d1a16"; g.font = "bold 44px " + SERIF; g.textAlign = "center"; g.fillText("City of Galveston, 1901", x + w/2, y + 50);
+    const boxes = ["Mayor-President", "Police & Fire", "Water & Sewers", "Streets", "Finance"];
+    const bw = (w - 40)/5;
+    boxes.forEach((b, i) => {
+      const bx = x + i*(bw + 10);
+      g.strokeStyle = "#1d1a16"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + w/2, y + 70); g.lineTo(bx + bw/2, y + 140); g.stroke();
+      g.fillStyle = i ? "#efe4c8" : "#e2c477"; g.fillRect(bx, y + 140, bw, 150); g.strokeRect(bx, y + 140, bw, 150);
+      g.fillStyle = "#1d1a16"; g.font = "bold 28px " + SANS; b.split(" & ").forEach((ln, k, arr) => g.fillText(ln + (k < arr.length - 1 ? " &" : ""), bx + bw/2, y + 210 + k*36 - (arr.length - 1)*14));
+    });
+    g.font = "34px " + SANS; g.fillText("One commissioner for each part of the city", x + w/2, y + 360);
+    g.fillStyle = "#8e1f23"; g.fillText("Copied by hundreds of U.S. cities", x + w/2, y + 420); g.textAlign = "left";
+  }
+});
+
+function mergeStatic(root){
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4();
+  const groups = new Map();
+  root.traverse(o => {
+    if (!o.isMesh || o.material.transparent || o.material.map) return;
+    for (let p = o; p && p !== root; p = p.parent) if (p.userData.dynamic) return;
+    const k = o.material.uuid;
+    if (!groups.has(k)) groups.set(k, { m:o.material, list:[] });
+    groups.get(k).list.push(o);
+  });
+  groups.forEach(({ m, list }) => {
+    if (list.length < 2) return;
+    const pos = [], nor = [];
+    list.forEach(o => {
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      g.applyMatrix4(rel.multiplyMatrices(inv, o.matrixWorld));
+      pos.push(g.attributes.position.array); nor.push(g.attributes.normal.array); g.dispose();
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(catF(pos), 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(catF(nor), 3));
+    const mm = new THREE.Mesh(geo, m); root.add(mm);
+    list.forEach(o => o.parent.remove(o));
+  });
+}
+
+/* ================= AVATARS ================= */
+const LOOK_OPTS = {
+  skin: ["#f6d7b8","#e8b98f","#c98e62","#a5683f","#7a4a2a","#55331d"],
+  hair: ["short","long","ponytail","bald"],
+  hairColor: ["#1c1410","#4a2f1c","#8a5a2b","#d1a85c","#9c3d1e","#8a8a8a"],
+  shirt: ["#8e1f23","#2f4a7a","#2f6a3e","#c9a24a","#efe4c8","#5a3d6e","#3a332a","#b55a2a"],
+  bottom: ["pants","skirt"],
+  bottomColor: ["#2b2b33","#5a3d26","#2f4a7a","#6b6255"],
+  hat: ["none","cowboy","cap","bonnet"]
+};
+function randomLook(){
+  const p = (a) => a[Math.floor(Math.random()*a.length)];
+  return { skin:p(LOOK_OPTS.skin), hair:p(LOOK_OPTS.hair.slice(0,3)), hairColor:p(LOOK_OPTS.hairColor), shirt:p(LOOK_OPTS.shirt), bottom:p(LOOK_OPTS.bottom), bottomColor:p(LOOK_OPTS.bottomColor), hat:p(LOOK_OPTS.hat) };
+}
+function validLook(l){
+  const d = randomLook(); l = l || {};
+  const out = {};
+  Object.keys(LOOK_OPTS).forEach(k => { out[k] = LOOK_OPTS[k].indexOf(l[k]) >= 0 ? l[k] : d[k]; });
+  return out;
+}
+const shadowTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32,32,2,32,32,30); gr.addColorStop(0,"rgba(0,0,0,.5)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0,0,64,64); });
+const shadowM = new THREE.MeshBasicMaterial({ map:shadowTex, transparent:true, depthWrite:false });
+const shadowG = new THREE.PlaneGeometry(1.1, 1.1);
+
+function makeLabel(name, teacher){
+  const tex = canvasTex(512, 112, (g, w, h) => {
+    g.font = "bold 50px " + SANS;
+    const text = (teacher ? "★ " : "") + name;
+    const tw = Math.min(w - 20, g.measureText(text).width + 50);
+    const x0 = (w - tw)/2;
+    g.fillStyle = teacher ? "rgba(201,162,74,.95)" : "rgba(20,18,16,.78)";
+    g.beginPath(); if (g.roundRect) g.roundRect(x0, 14, tw, 84, 42); else g.rect(x0, 14, tw, 84); g.fill();
+    g.fillStyle = teacher ? "#1d1a16" : "#f3ead6"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, w/2, 58, w - 50);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true }));
+  sp.scale.set(1.6, 0.35, 1); sp.position.y = 2.65; sp.renderOrder = 10;
+  return sp;
+}
+const AV_MAT = new THREE.MeshLambertMaterial({ vertexColors:true });
+const _m4 = new THREE.Matrix4(), _col = new THREE.Color();
+function merged(items){
+  // items: [geometry, color, x, y, z]
+  const pos = [], nor = [], col = [];
+  items.forEach(([geo, hex, x, y, z]) => {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.applyMatrix4(_m4.makeTranslation(x, y, z));
+    pos.push(g.attributes.position.array); nor.push(g.attributes.normal.array);
+    _col.set(hex); const n = g.attributes.position.count, c = new Float32Array(n*3);
+    for (let i = 0; i < n; i++){ c[i*3] = _col.r; c[i*3+1] = _col.g; c[i*3+2] = _col.b; }
+    col.push(c); g.dispose();
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(catF(pos), 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(catF(nor), 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(catF(col), 3));
+  return new THREE.Mesh(geo, AV_MAT);
+}
+function catF(arrs){ let n = 0; arrs.forEach(a => n += a.length); const out = new Float32Array(n); let o = 0; arrs.forEach(a => { out.set(a, o); o += a.length; }); return out; }
+function makeAvatar(look, name, teacher){
+  look = validLook(look);
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const legColor = look.bottom === "skirt" ? "#3a2a20" : look.bottomColor;
+  const parts = {};
+  [-1, 1].forEach(s => {
+    const hip = new THREE.Group(); hip.position.set(0.15*s, 0.78, 0); body.add(hip);
+    hip.add(merged([[box(0.22, 0.7, 0.24), legColor, 0, -0.35, 0], [box(0.24, 0.14, 0.32), "#2a1d13", 0, -0.71, 0.03]]));
+    parts[s < 0 ? "legL" : "legR"] = hip;
+    const sh = new THREE.Group(); sh.position.set(0.41*s, 1.44, 0); body.add(sh);
+    sh.add(merged([[box(0.18, 0.6, 0.2), look.shirt, 0, -0.3, 0], [box(0.15, 0.14, 0.17), look.skin, 0, -0.67, 0]]));
+    parts[s < 0 ? "armL" : "armR"] = sh;
+  });
+  const it = [];
+  it.push([box(0.62, 0.72, 0.34), look.shirt, 0, 1.12, 0]);
+  it.push([box(0.64, 0.08, 0.36), look.bottom === "skirt" ? look.bottomColor : "#1a1410", 0, 0.8, 0]);
+  if (look.bottom === "skirt") it.push([cyl(0.33, 0.45, 0.55, 10), look.bottomColor, 0, 0.55, 0]);
+  it.push([box(0.47, 0.47, 0.47), look.skin, 0, 1.73, 0]);
+  [-1, 1].forEach(s => it.push([box(0.07, 0.08, 0.02), "#1a1410", 0.1*s, 1.76, 0.24]));
+  it.push([box(0.14, 0.03, 0.02), "#7a3a2a", 0, 1.62, 0.24]);
+  const hc = look.hairColor;
+  if (look.hair !== "bald"){
+    it.push([box(0.51, 0.13, 0.51), hc, 0, 2.0, 0]);
+    it.push([box(0.51, 0.34, 0.09), hc, 0, 1.85, -0.225]);
+    [-1, 1].forEach(s => it.push([box(0.06, 0.2, 0.4), hc, 0.245*s, 1.9, -0.04]));
+    if (look.hair === "long") it.push([box(0.53, 0.62, 0.11), hc, 0, 1.6, -0.23]);
+    if (look.hair === "ponytail") it.push([box(0.14, 0.42, 0.14), hc, 0, 1.68, -0.33]);
+  }
+  if (look.hat === "cowboy"){
+    it.push([cyl(0.44, 0.44, 0.04, 14), "#6e4a2c", 0, 2.05, 0]);
+    it.push([cyl(0.22, 0.26, 0.26, 10), "#6e4a2c", 0, 2.2, 0]);
+    it.push([cyl(0.265, 0.265, 0.05, 10), "#2a1d13", 0, 2.1, 0]);
+  } else if (look.hat === "cap"){
+    it.push([cyl(0.27, 0.27, 0.15, 12), look.shirt, 0, 2.08, 0]);
+    it.push([box(0.34, 0.03, 0.22), look.shirt, 0, 2.02, 0.32]);
+  } else if (look.hat === "bonnet"){
+    it.push([box(0.58, 0.5, 0.52), "#efe4c8", 0, 1.92, -0.05]);
+    it.push([box(0.6, 0.06, 0.06), "#8e1f23", 0, 1.68, 0.18]);
+  }
+  body.add(merged(it));
+  const sh = new THREE.Mesh(shadowG, shadowM); sh.rotation.x = -Math.PI/2; sh.position.y = 0.015; root.add(sh);
+  let label = null;
+  if (name){ label = makeLabel(name, teacher); root.add(label); }
+  scene.add(root);
+  return { root, body, parts, label, look, walk:0 };
+}
+function disposeAvatar(a){
+  if (!a) return;
+  scene.remove(a.root);
+  a.root.traverse(o => { if (o.isMesh && o.material === AV_MAT) o.geometry.dispose(); });
+  if (a.label){ a.label.material.map.dispose(); a.label.material.dispose(); }
+}
+function animateAvatar(a, moving, dt){
+  a.walk = moving ? a.walk + dt*9 : a.walk * Math.max(0, 1 - dt*10);
+  const s = Math.sin(a.walk) * (moving ? 0.6 : Math.min(0.6, Math.abs(a.walk)));
+  a.parts.legL.rotation.x = s; a.parts.legR.rotation.x = -s;
+  a.parts.armL.rotation.x = -s*0.8; a.parts.armR.rotation.x = s*0.8;
+  a.body.position.y = moving ? Math.abs(Math.cos(a.walk))*0.05 : 0;
+  a.body.rotation.y = 0; a.parts.armL.rotation.z = 0; a.parts.armR.rotation.z = 0;
+  if (a.emote){
+    const e = a.emote, t = (performance.now() - e.t0)/1000;
+    if (t > e.dur || (moving && e.mine)) endEmote(a);
+    else {
+      EMOTE_ANIM[e.type](a, t);
+      const sc = Math.min(1, t*6) * (t > e.dur - 0.25 ? Math.max(0, (e.dur - t)/0.25) : 1) * 0.75;
+      a.bubble.scale.set(sc, sc, 1);
+    }
+  }
+}
+
+/* ================= EMOTES ================= */
+const EMOTES = {
+  wave:   { key:1, icon:"👋", label:"Wave",        dur:2.4 },
+  clap:   { key:2, icon:"👏", label:"Clap",        dur:2.2 },
+  thumbs: { key:3, icon:"👍", label:"Thumbs up",   dur:2.0 },
+  hand:   { key:4, icon:"✋", label:"Raise hand",  dur:5.0 },
+  dance:  { key:5, icon:"🎶", label:"Dance",       dur:4.0 },
+  wow:    { key:6, icon:"😮", label:"Wow",         dur:1.8 }
+};
+const EMOTE_BY_KEY = {}; Object.keys(EMOTES).forEach(k => EMOTE_BY_KEY[EMOTES[k].key] = k);
+const EMOTE_MAT = {};
+function emoteMat(type){
+  if (EMOTE_MAT[type]) return EMOTE_MAT[type];
+  const tex = canvasTex(128, 128, (g) => {
+    g.fillStyle = "rgba(243,234,214,.97)"; g.beginPath(); g.arc(64, 58, 52, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(52, 104); g.lineTo(64, 124); g.lineTo(76, 104); g.fill();
+    g.strokeStyle = "#c9a24a"; g.lineWidth = 4; g.beginPath(); g.arc(64, 58, 52, 0, 7); g.stroke();
+    g.font = "60px 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(EMOTES[type].icon, 64, 62);
+  });
+  return EMOTE_MAT[type] = new THREE.SpriteMaterial({ map:tex, depthTest:false, transparent:true });
+}
+const EMOTE_ANIM = {
+  wave(a, t){ a.parts.armR.rotation.x = 0; a.parts.armR.rotation.z = 2.6 + Math.sin(t*12)*0.35; },
+  clap(a, t){ const c = 0.15 + (Math.sin(t*16) + 1)*0.18; a.parts.armR.rotation.x = a.parts.armL.rotation.x = -1.35; a.parts.armR.rotation.z = -c; a.parts.armL.rotation.z = c; },
+  thumbs(a, t){ a.parts.armR.rotation.x = -1.5 - Math.sin(Math.min(t, 0.3)/0.3*Math.PI/2)*0.3; a.parts.armR.rotation.z = -0.2; },
+  hand(a, t){ a.parts.armR.rotation.x = -2.95; a.parts.armR.rotation.z = 0.1 + Math.sin(t*3)*0.05; },
+  dance(a, t){
+    a.body.rotation.y = Math.sin(t*6)*0.55; a.body.position.y = Math.abs(Math.sin(t*12))*0.12;
+    a.parts.armR.rotation.x = a.parts.armL.rotation.x = 0;
+    a.parts.armR.rotation.z = 1.3 + Math.sin(t*12)*0.8; a.parts.armL.rotation.z = -(1.3 + Math.cos(t*12)*0.8);
+    a.parts.legL.rotation.x = Math.sin(t*12)*0.3; a.parts.legR.rotation.x = -Math.sin(t*12)*0.3;
+  },
+  wow(a, t){ a.body.position.y = t < 1.2 ? Math.abs(Math.sin(t*Math.PI*2.5))*0.45 : 0; a.parts.armR.rotation.x = a.parts.armL.rotation.x = 0; a.parts.armR.rotation.z = 2.3; a.parts.armL.rotation.z = -2.3; }
+};
+function startEmote(a, type, mine){
+  if (!a || !EMOTES[type]) return;
+  endEmote(a);
+  a.emote = { type, t0:performance.now(), dur:EMOTES[type].dur, mine:!!mine };
+  a.bubble = new THREE.Sprite(emoteMat(type));
+  a.bubble.position.y = a.label ? 3.2 : 2.85; a.bubble.renderOrder = 11; a.bubble.scale.set(0.01, 0.01, 1);
+  a.root.add(a.bubble);
+}
+function endEmote(a){
+  if (a.bubble){ a.root.remove(a.bubble); a.bubble = null; }
+  a.emote = null;
+}
+function triggerEmote(type){
+  if (!S.inGame || S.modalOpen || !S.me) return;
+  if (S.frozen && S.role === "student" && type !== "hand"){ toast("Emotes are paused while the room is frozen. You can still raise your hand (4)."); return; }
+  const now = performance.now(); if (now - (S.lastEmote || 0) < 1200) return;
+  S.lastEmote = now; S.emoteSeq = (S.emoteSeq || 0) + 1; S.emoteStr = type + ":" + S.emoteSeq;
+  startEmote(S.me, type, true);
+  NET.dirty = true; NET.lastSend = -1e9;
+}
+function renderEmoteBar(){
+  $("emotes").innerHTML = Object.keys(EMOTES).map(k => {
+    const e = EMOTES[k], off = S.frozen && S.role === "student" && k !== "hand";
+    return '<button data-e="' + k + '" title="' + e.label + ' (' + e.key + ')" class="' + (off ? "off" : "") + '">' + e.icon + "<span>" + e.key + "</span></button>";
+  }).join("");
+  $("emotes").querySelectorAll("button").forEach(b => b.onclick = () => { triggerEmote(b.dataset.e); b.blur(); });
+}
+
+/* ================= GAME STATE ================= */
+const S = {
+  mode: "live",        // "live" or "demo"
+  role: null,          // "student" | "teacher"
+  code: null, id: null, name: "", look: null,
+  stamps: 0, reflection: {},
+  me: null, x: SPAWN.x, z: SPAWN.z, ry: SPAWN.ry,
+  camYaw: Math.PI, camPitch: 0.42, camDist: 6.2,
+  frozen: false, gatherSeq: 0, ended: false,
+  others: new Map(),   // id -> {a, name, tx, tz, try, stamps, teacher, heard, ts, reflection}
+  modalOpen: false, near: null, inGame: false
+};
+const keys = {};
+
+/* ================= NETWORK (Supabase REST) ================= */
+const NET = {
+  busyPoll:false, busySend:false, busyRoom:false,
+  lastSend:0, lastBeat:0, lastPoll:0, lastRoom:0, since:null, dirty:false, skew:0, skewN:0,
+  async api(method, path, body, prefer){
+    const h = { apikey: CFG.key, "Content-Type":"application/json" };
+    if (prefer) h.Prefer = prefer;
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 8000);
+    try{
+      const r = await fetch(CFG.url + "/rest/v1/" + path, { method, headers:h, body: body ? JSON.stringify(body) : undefined, signal:ctl.signal });
+      const t = await r.text();
+      if (!r.ok){ const e = new Error("HTTP " + r.status + " " + t); e.status = r.status; throw e; }
+      return t ? JSON.parse(t) : null;
+    } finally { clearTimeout(to); }
+  },
+  rowForMe(){
+    return { x:+S.x.toFixed(2), z:+S.z.toFixed(2), ry:+S.ry.toFixed(2), stamps:S.stamps, emote:S.emoteStr || null };
+  }
+};
+async function netCreateRoom(code, gallery){
+  await NET.api("POST", "museum_rooms", { code, gallery, frozen:false, gather_seq:0, gx:0, gz:0, gry:0, ended:false }, "resolution=merge-duplicates,return=minimal");
+  // Tidy up old visitors (older than two days)
+  NET.api("DELETE", "museum_players?updated_at=lt." + encodeURIComponent(new Date(Date.now() - 2*864e5).toISOString())).catch(() => {});
+}
+async function netFindRoom(code){
+  const r = await NET.api("GET", "museum_rooms?code=eq." + code + "&select=code,ended,gallery");
+  return r && r[0] && !r[0].ended ? r[0] : null;
+}
+async function netJoin(){
+  const saved = store.get("museum:" + S.code);
+  if (saved && saved.id && S.role === "student"){
+    try{
+      const r = await NET.api("GET", "museum_players?id=eq." + saved.id + "&select=id,stamps,x,z,ry,kicked,reflection");
+      if (r && r[0] && !r[0].kicked){
+        S.id = saved.id; S.stamps = r[0].stamps || 0; S.reflection = parseRefl(r[0].reflection);
+        S.x = r[0].x; S.z = r[0].z; S.ry = r[0].ry;
+        await NET.api("PATCH", "museum_players?id=eq." + S.id, { name:S.name, look:S.look }, "return=minimal");
+        return;
+      }
+    } catch(e){ /* fall through to a fresh join */ }
+  }
+  S.id = uid();
+  await NET.api("POST", "museum_players", Object.assign({ id:S.id, room:S.code, name:S.name, look:S.look, is_teacher:S.role === "teacher", kicked:false }, NET.rowForMe()), "return=minimal");
+  store.set("museum:" + S.code, { id:S.id });
+}
+function netTick(now){
+  if (S.mode !== "live" || !S.inGame || S.ended) return;
+  // Send my position
+  if (!NET.busySend && ((NET.dirty && now - NET.lastSend > CFG.sendEvery) || now - NET.lastBeat > CFG.heartbeat)){
+    NET.busySend = true; NET.lastSend = now; NET.lastBeat = now; NET.dirty = false;
+    NET.api("PATCH", "museum_players?id=eq." + S.id, NET.rowForMe(), "return=minimal")
+      .catch(() => {}).finally(() => { NET.busySend = false; });
+  }
+  // Pull everyone who changed since last time
+  if (!NET.busyPoll && now - NET.lastPoll > CFG.pollEvery){
+    NET.busyPoll = true; NET.lastPoll = now;
+    const cols = "id,name,look,x,z,ry,stamps,is_teacher,kicked,emote,updated_at" + (S.role === "teacher" ? ",reflection" : "");
+    let q = "museum_players?room=eq." + S.code + "&select=" + cols + "&order=updated_at.asc";
+    if (NET.since) q += "&updated_at=gt." + encodeURIComponent(new Date(NET.since - 2000).toISOString());
+    NET.api("GET", q).then(rows => {
+      (rows || []).forEach(r => {
+        const t = Date.parse(r.updated_at);
+        if (!NET.since || t > NET.since) NET.since = t;
+        applyRow(r, t);
+      });
+    }).catch(() => {}).finally(() => { NET.busyPoll = false; });
+  }
+  // Teacher controls
+  if (S.role === "student" && !NET.busyRoom && now - NET.lastRoom > CFG.roomEvery){
+    NET.busyRoom = true; NET.lastRoom = now;
+    NET.api("GET", "museum_rooms?code=eq." + S.code + "&select=frozen,gather_seq,gx,gz,gry,ended,gallery,show")
+      .then(r => { if (r && r[0]) applyRoom(r[0]); })
+      .catch(() => {}).finally(() => { NET.busyRoom = false; });
+  }
+}
+function netRoom(patch){
+  if (S.mode !== "live") return Promise.resolve();
+  return NET.api("PATCH", "museum_rooms?code=eq." + S.code, patch, "return=minimal").catch(() => toast("Couldn't reach the server. Try again."));
+}
+
+/* ---------- Applying remote state ---------- */
+function applyRow(r, t){
+  if (r.id === S.id){
+    const sk = t - Date.now(); NET.skew = NET.skewN++ ? NET.skew*0.8 + sk*0.2 : sk;
+    if (r.kicked) endScreen("You were removed from the tour", "Ask your teacher if this was a mistake.");
+    return;
+  }
+  let o = S.others.get(r.id);
+  if (r.kicked){ if (o){ disposeAvatar(o.a); S.others.delete(r.id); refreshHost(); } return; }
+  if (o && t <= o.ts) return;
+  const isNew = !o;
+  if (!o){
+    o = { a:null, name:r.name, look:r.look, x:r.x, z:r.z, ry:r.ry, teacher:!!r.is_teacher, emoteStr:r.emote };
+    S.others.set(r.id, o);
+  }
+  if (!o.a || o.name !== r.name || JSON.stringify(o.look) !== JSON.stringify(r.look)){
+    disposeAvatar(o.a); o.name = r.name; o.look = r.look;
+    o.a = makeAvatar(r.look, r.name, r.is_teacher); o.x = r.x; o.z = r.z; o.ry = r.ry;
+  }
+  o.tx = r.x; o.tz = r.z; o.try = r.ry; o.stamps = r.stamps || 0; o.teacher = !!r.is_teacher;
+  if (r.reflection !== undefined) o.reflection = parseRefl(r.reflection);
+  if (r.emote && r.emote !== o.emoteStr){ o.emoteStr = r.emote; startEmote(o.a, r.emote.split(":")[0], false); }
+  o.ts = t; o.heard = performance.now();
+  if (isNew || S.role === "teacher") refreshHost();
+}
+function applyRoom(r){
+  if (r.gallery && GALLERIES[r.gallery] && r.gallery !== G.id){
+    setGallery(r.gallery); moveToGallery();
+    toast("Your teacher moved the tour to " + G.where + ".", 3500);
+  }
+  if ((r.show || "") !== (S.showStr || "")){ S.showStr = r.show || ""; S.show = parseShow(S.showStr); }
+  if (r.ended){ endScreen("The tour is over", "Thanks for visiting! You collected " + countStamps() + " of " + EX.length + " stamps."); return; }
+  if (!!r.frozen !== S.frozen){
+    S.frozen = !!r.frozen; $("frozen").classList.toggle("hidden", !S.frozen); renderEmoteBar();
+    if (S.frozen) closeModal();
+  }
+  if (r.gather_seq !== S.gatherSeq){
+    const first = S.gatherSeq === 0 && !S._gotRoom;
+    S.gatherSeq = r.gather_seq;
+    if (!first) gatherTo(r.gx, r.gz, r.gry);
+  }
+  S._gotRoom = true;
+}
+function parseShow(str){ const m = /^storm:(\d+)$/.exec(str || ""); return m ? { start:+m[1] } : null; }
+async function setShow(start){
+  S.show = start == null ? null : { start }; S.showStr = start == null ? "" : "storm:" + Math.round(start);
+  await netRoom({ show:S.showStr });
+}
+function gatherTo(gx, gz, gry){
+  // Stand in a curved crowd in front of the teacher, facing them
+  let h = 0; const sid = S.id || "x"; for (let i = 0; i < sid.length; i++) h = (h*31 + sid.charCodeAt(i)) >>> 0;
+  const row = h % 3, slot = (h >>> 3) % 9;
+  const fx = Math.sin(gry), fz = Math.cos(gry);
+  const dist = 2.6 + row*1.1, ang = (slot - 4) * 0.17;
+  const dx = Math.sin(gry + ang) * dist, dz = Math.cos(gry + ang) * dist;
+  S.x = gx + dx; S.z = gz + dz;
+  resolveCollisions(S);
+  S.ry = Math.atan2(gx - S.x, gz - S.z);
+  S.camYaw = S.ry;
+  closeModal(); NET.dirty = true;
+  toast("Your teacher brought everyone together.");
+  void fx; void fz;
+}
+
+/* ================= DEMO MODE (bots) ================= */
+const BOT_NAMES = ["Jaylen W.","Maria G.","Ava T.","Diego R.","Brooklyn S.","Mason K.","Aaliyah P.","Ethan L.","Sofia M.","Kaden B."];
+const bots = [];
+function startBots(){
+  BOT_NAMES.forEach((nm, i) => {
+    const id = "bot" + i;
+    const look = randomLook();
+    const o = { a:makeAvatar(look, nm, false), name:nm, look, x:SPAWN.x - 6 + (i%5)*3, z:SPAWN.z - 1 - Math.floor(i/5)*1.6, ry:Math.PI, stamps:0, teacher:false, heard:Infinity, ts:0, reflection:{} };
+    o.tx = o.x; o.tz = o.z; o.try = o.ry;
+    S.others.set(id, o);
+    bots.push({ id, o, wait: 1 + Math.random()*4, goal:null, ex:null });
+  });
+  refreshHost();
+}
+function botTick(dt){
+  bots.forEach(b => {
+    const o = b.o;
+    if (S.frozen || SHELTER){ return; }
+    if (b.goal && (b.t = (b.t || 0) + dt) > 14){ b.goal = null; b.ex = null; b.wait = 1; }
+    if (b.goal){
+      const dx = b.goal[0] - o.tx, dz = b.goal[1] - o.tz, d = Math.hypot(dx, dz);
+      if (d < 0.2){
+        b.goal = null; b.wait = 3 + Math.random()*6;
+        if (b.ex){ const e = EX.find(e => e.id === b.ex); if (e && Math.random() < 0.8){ o.stamps |= e.m; refreshHost(); } b.ex = null;
+          if ((o.stamps & ALL) === ALL && !o.reflection[G.id]){ o.reflection[G.id] = G.botAnswer; refreshHost(); }
+        }
+      } else {
+        const sp = 2.4 * dt, nx = o.tx + dx/d*sp, nz = o.tz + dz/d*sp;
+        const p = { x:nx, z:nz }; resolveCollisions(p);
+        o.tx = p.x; o.tz = p.z; o.try = Math.atan2(dx, dz);
+      }
+    } else if (!o.a.emote && Math.random() < dt*0.06){
+      const types = ["wave","clap","thumbs","dance","wow"]; startEmote(o.a, types[Math.floor(Math.random()*types.length)], false);
+    } else if ((b.wait -= dt) <= 0){
+      if (Math.random() < 0.6){
+        const ex = EX[Math.floor(Math.random()*EX.length)]; const m = SPOTS[ex.id].marker;
+        b.goal = [m[0] + (Math.random()-0.5)*2.4, m[1] + (Math.random()-0.5)*1.6]; b.ex = ex.id;
+      } else b.goal = [(Math.random()-0.5)*2*(RX - 2), (Math.random()-0.5)*2*(RZ - 2)];
+      b.t = 0;
+    }
+  });
+}
+function demoGather(gx, gz, gry){
+  bots.forEach((b, i) => {
+    const dist = 2.6 + (i%3)*1.1, ang = ((i*7)%9 - 4)*0.17;
+    const p = { x: gx + Math.sin(gry + ang)*dist, z: gz + Math.cos(gry + ang)*dist };
+    resolveCollisions(p);
+    b.o.tx = b.o.x = p.x; b.o.tz = b.o.z = p.z; b.o.try = b.o.ry = Math.atan2(gx - p.x, gz - p.z);
+    b.goal = null; b.wait = 8;
+  });
+}
+
+/* ================= MOVEMENT & COLLISION ================= */
+function resolveCollisions(p){
+  if (SHELTER){ p.x = Math.max(-9.3, Math.min(-7.15, p.x)); p.z = Math.max(-5.9, Math.min(5.9, p.z)); return; }
+  p.x = Math.max(-RX + PR + 0.2, Math.min(RX - PR - 0.2, p.x));
+  p.z = Math.max(-RZ + PR + 0.2, Math.min(RZ - PR - 0.5, p.z));
+  BLOCKS.forEach(b => {
+    const x0 = b.x0 - PR, x1 = b.x1 + PR, z0 = b.z0 - PR, z1 = b.z1 + PR;
+    if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1){
+      const pen = [p.x - x0, x1 - p.x, p.z - z0, z1 - p.z];
+      const m = Math.min.apply(null, pen), i = pen.indexOf(m);
+      if (i === 0) p.x = x0; else if (i === 1) p.x = x1; else if (i === 2) p.z = z0; else p.z = z1;
+    }
+  });
+}
+function updateMe(dt){
+  if (!S.me) return;
+  let fx = 0, fz = 0;
+  const canMove = !S.modalOpen && !(S.frozen && S.role === "student");
+  if (canMove){
+    if (keys.KeyW) fz += 1;
+    if (keys.KeyS) fz -= 1;
+    if (keys.KeyA) fx += 1;
+    if (keys.KeyD) fx -= 1;
+  }
+  // Arrow keys turn and tilt the camera (works even while frozen)
+  if (!S.modalOpen){
+    if (keys.ArrowLeft) S.camYaw += dt*2.2;
+    if (keys.ArrowRight) S.camYaw -= dt*2.2;
+    if (keys.ArrowUp) S.camPitch = Math.max(0.12, S.camPitch - dt*1.1);
+    if (keys.ArrowDown) S.camPitch = Math.min(1.1, S.camPitch + dt*1.1);
+  }
+  let moving = false;
+  if (fx || fz){
+    const l = Math.hypot(fx, fz); fx /= l; fz /= l;
+    const sy = Math.sin(S.camYaw), cy = Math.cos(S.camYaw);
+    const mx = sy*fz + cy*fx, mz = cy*fz - sy*fx;
+    const sp = (keys.ShiftLeft || keys.ShiftRight ? 5.2 : 3.4) * dt;
+    S.x += mx*sp; S.z += mz*sp; resolveCollisions(S);
+    const target = Math.atan2(mx, mz);
+    let d = target - S.ry; while (d > Math.PI) d -= Math.PI*2; while (d < -Math.PI) d += Math.PI*2;
+    S.ry += d * Math.min(1, dt*12);
+    moving = true; NET.dirty = true;
+  }
+  const fy = floorY(S.x, S.z);
+  S.me.root.position.set(S.x, fy, S.z); S.me.root.rotation.y = S.ry;
+  animateAvatar(S.me, moving, dt);
+  // Camera
+  const cx = S.x - Math.sin(S.camYaw)*S.camDist*Math.cos(S.camPitch);
+  const cz = S.z - Math.cos(S.camYaw)*S.camDist*Math.cos(S.camPitch);
+  const cyy = fy + 1.5 + S.camDist*Math.sin(S.camPitch);
+  const tx = Math.max(SHELTER ? -16 : -RX + 0.5, Math.min(RX - 0.5, cx)), tz = SHELTER ? Math.max(-6.6, Math.min(6.6, cz)) : Math.max(-RZ + 0.5, Math.min(RZ - 0.5, cz));
+  const maxY = G.ceilAt ? G.ceilAt(tx, tz) : WALL_H - 0.4;
+  camera.position.lerp(new THREE.Vector3(tx, Math.min(maxY, cyy), tz), Math.min(1, dt*10));
+  camera.lookAt(S.x, fy + 1.6, S.z);
+}
+function updateOthers(dt){
+  const now = performance.now();
+  let removed = false;
+  S.others.forEach((o, id) => {
+    if (S.mode === "live" && now - o.heard > CFG.staleAfter){
+      if (o.a){ disposeAvatar(o.a); o.a = null; removed = true; }
+      return;
+    }
+    if (!o.a) return;
+    const k = Math.min(1, dt*7);
+    const dx = o.tx - o.x, dz = o.tz - o.z;
+    if (Math.hypot(dx, dz) > 8 || floorY(o.tx, o.tz) !== floorY(o.x, o.z)){ o.x = o.tx; o.z = o.tz; }
+    else { o.x += dx*k; o.z += dz*k; }
+    let d = o.try - o.ry; while (d > Math.PI) d -= Math.PI*2; while (d < -Math.PI) d += Math.PI*2; o.ry += d*k;
+    o.a.root.position.set(o.x, floorY(o.x, o.z), o.z); o.a.root.rotation.y = o.ry;
+    animateAvatar(o.a, Math.hypot(dx, dz) > 0.04, dt);
+  });
+  if (removed) refreshHost();
+}
+function checkNear(t){
+  let best = null, bd = 1.35;
+  EX.forEach(ex => {
+    const m = SPOTS[ex.id].marker, d = Math.hypot(S.x - m[0], S.z - m[1]);
+    const ring = markers[ex.id];
+    const got = S.stamps & ex.m;
+    ring.material.color.setHex(got ? 0x9bbf8a : 0xe2c477);
+    ring.material.opacity = 0.55 + Math.sin(t*0.004)*0.2;
+    if (d < bd){ bd = d; best = ex; }
+  });
+  S.near = SHELTER ? null : best;
+  const pr = $("prompt");
+  if (S.near && !S.modalOpen && !(S.frozen && S.role === "student")){
+    pr.innerHTML = "<kbd>E</kbd>Explore: " + best.title;
+    pr.classList.remove("hidden");
+  } else pr.classList.add("hidden");
+}
+
+/* ================= INPUT ================= */
+window.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  keys[e.code] = true;
+  if (e.code === "KeyE" && S.inGame && S.near && !S.modalOpen && !(S.frozen && S.role === "student")) openExhibit(S.near);
+  if (e.code === "Escape" && S.modalOpen) closeModal();
+  const dm = /^(Digit|Numpad)([1-6])$/.exec(e.code);
+  if (dm && S.inGame) triggerEmote(EMOTE_BY_KEY[dm[2]]);
+  if (S.inGame && e.code.indexOf("Arrow") === 0) e.preventDefault();
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+let drag = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { drag = { x:e.clientX, y:e.clientY }; renderer.domElement.setPointerCapture && renderer.domElement.setPointerCapture(e.pointerId); });
+window.addEventListener("pointerup", () => { drag = null; });
+window.addEventListener("pointermove", (e) => {
+  if (!drag || !S.inGame) return;
+  S.camYaw -= (e.clientX - drag.x) * 0.006;
+  S.camPitch = Math.max(0.12, Math.min(1.1, S.camPitch + (e.clientY - drag.y) * 0.004));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+renderer.domElement.addEventListener("wheel", (e) => { S.camDist = Math.max(3, Math.min(11, S.camDist + e.deltaY*0.005)); e.preventDefault(); }, { passive:false });
+
+/* ================= UI: PASSPORT, MODALS ================= */
+function countStamps(){ return EX.filter(e => S.stamps & e.m).length; }
+function renderStamps(popIdx){
+  $("stamps").innerHTML = EX.map((ex, i) => {
+    const on = S.stamps & ex.m;
+    return '<div class="stamp' + (on ? " on" : "") + (popIdx === i ? " pop" : "") + '" title="' + ex.title + '">' + (on ? ex.stamp.replace(/\n/g, "<br>") : ex.n) + "</div>";
+  }).join("");
+  $("reflectBtn").classList.toggle("hidden", (S.stamps & ALL) !== ALL || S.role === "teacher");
+  $("reflectBtn").textContent = S.reflection[G.id] ? "Edit final answer" : "Final question";
+}
+function openModal(html){
+  $("m-sheet").innerHTML = html; $("modal").classList.remove("hidden"); S.modalOpen = true;
+  for (const k in keys) keys[k] = false;
+  const x = $("m-sheet").querySelector(".x"); if (x) x.onclick = closeModal;
+}
+function closeModal(){ $("modal").classList.add("hidden"); S.modalOpen = false; }
+$("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]); }
+
+function openExhibit(ex){
+  const i = EX.indexOf(ex), got = S.stamps & ex.m;
+  const order = ex.q.a.map((t, k) => k).sort((a, b) => ((a*7 + i*3) % 4) - ((b*7 + i*3) % 4));
+  let html = '<div class="head"><p class="eyebrow">Exhibit ' + ex.n + ' of ' + EX.length + '</p><h2 class="display">' + esc(ex.title) + '</h2><button class="x" aria-label="Close">×</button></div><div class="body">';
+  html += ex.p.map(p => "<p>" + esc(p) + "</p>").join("");
+  if (S.role === "teacher"){
+    html += '<div class="q"><h3>Student question</h3><div class="prompt">' + esc(ex.q.prompt) + '</div><p style="font-size:15px">Answer: ' + esc(ex.q.a[ex.q.c]) + "</p></div>";
+  } else if (got){
+    html += '<div class="got"><div class="bigstamp">' + ex.stamp.replace(/\n/g, "<br>") + '</div>Stamp collected</div>';
+  } else {
+    html += '<div class="q"><h3>Earn your stamp</h3><div class="prompt">' + esc(ex.q.prompt) + '</div>';
+    html += order.map(k => '<button class="ans" data-k="' + k + '">' + esc(ex.q.a[k]) + "</button>").join("");
+    html += '<div class="fb" id="m-fb"></div></div>';
+  }
+  html += "</div>";
+  openModal(html);
+  $("m-sheet").querySelectorAll(".ans").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (k === ex.q.c){
+      b.classList.add("right");
+      $("m-sheet").querySelectorAll(".ans").forEach(o => o.disabled = true);
+      S.stamps |= ex.m; NET.dirty = true; NET.lastBeat = 0;
+      $("m-fb").innerHTML = '<div class="got"><div class="bigstamp">' + ex.stamp.replace(/\n/g, "<br>") + '</div><span>Correct! ' + esc(ex.q.why) + "</span></div>";
+      renderStamps(i);
+      if ((S.stamps & ALL) === ALL) setTimeout(() => { if (!S.modalOpen || $("m-sheet").querySelector(".got")) openReflection(true); }, 1600);
+    } else {
+      b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+      $("m-fb").textContent = "Not quite. Reread the exhibit and try again.";
+    }
+  });
+}
+function openReflection(first){
+  let html = '<div class="head"><p class="eyebrow">' + (first ? "Passport complete" : "Final question") + '</p><h2 class="display">One last question</h2><button class="x" aria-label="Close">×</button></div><div class="body">';
+  html += "<p>" + esc(REFLECT_Q) + "</p>";
+  html += '<textarea class="inp" id="rf-text" rows="5" maxlength="800" style="font-size:16px">' + esc(S.reflection[G.id] || "") + "</textarea>";
+  html += '<div class="err" id="rf-err"></div><button class="btn gold" id="rf-go">Turn it in</button></div>';
+  openModal(html);
+  $("rf-go").onclick = async () => {
+    const t = $("rf-text").value.trim();
+    if (t.split(/\s+/).length < 8){ $("rf-err").textContent = "Write at least a full sentence or two."; return; }
+    S.reflection[G.id] = t;
+    if (S.mode === "live"){
+      try{ await NET.api("PATCH", "museum_players?id=eq." + S.id, { reflection:JSON.stringify(S.reflection) }, "return=minimal"); }
+      catch(e){ $("rf-err").textContent = "Couldn't send it. Check your internet and try again."; return; }
+    }
+    closeModal(); renderStamps(); toast("Turned in. Nice work!");
+  };
+}
+$("reflectBtn").onclick = () => openReflection(false);
+
+function endScreen(title, text){
+  if (S.ended) return;
+  S.ended = true; S.inGame = false; closeModal();
+  $("hud").classList.add("hidden"); $("host").classList.add("hidden");
+  $("e-title").textContent = title; $("e-text").textContent = text;
+  $("s-end").classList.remove("hidden");
+}
+
+/* ================= TEACHER PANEL ================= */
+function refreshHost(){
+  const students = [];
+  S.others.forEach((o, id) => { if (!o.teacher && o.a) students.push([id, o]); });
+  $("rt-count").textContent = (students.length + 1);
+  if (S.role !== "teacher") return;
+  students.sort((a, b) => a[1].name.localeCompare(b[1].name));
+  // Only redraw when something visible changed, so buttons don't jump while students walk
+  const hasR = (o) => !!(o.reflection && o.reflection[G.id]);
+  const sig = G.id + "#" + students.map(([id, o]) => id + ":" + o.name + ":" + o.stamps + ":" + (hasR(o) ? 1 : 0)).join("|");
+  if (sig === refreshHost.sig) return;
+  refreshHost.sig = sig;
+  $("h-count").textContent = students.length + (students.length === 1 ? " student" : " students");
+  $("h-list").innerHTML = students.length ? students.map(([id, o]) => {
+    const dots = EX.map((e, i) => '<i class="' + (o.stamps & e.m ? "on" : "") + '"></i>').join("");
+    return '<div class="st"><span class="nm">' + esc(o.name) + '</span>' + (hasR(o) ? '<span class="rf" title="Final answer turned in">✓</span>' : "") + '<span class="dots">' + dots + '</span><button class="rm" data-id="' + esc(id) + '">Remove</button></div>';
+  }).join("") : '<p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 8px">Waiting for students to join…</p>';
+  $("h-list").querySelectorAll(".rm").forEach(b => b.onclick = () => removeStudent(b.dataset.id));
+}
+async function removeStudent(id){
+  const o = S.others.get(id); if (!o) return;
+  if (b_confirm.pending !== id){ b_confirm.pending = id; toast("Click Remove again to remove " + o.name + "."); setTimeout(() => { if (b_confirm.pending === id) b_confirm.pending = null; }, 3000); return; }
+  b_confirm.pending = null;
+  if (S.mode === "live"){ try{ await NET.api("PATCH", "museum_players?id=eq." + id, { kicked:true }, "return=minimal"); } catch(e){ toast("Couldn't remove them. Try again."); return; } }
+  disposeAvatar(o.a); S.others.delete(id);
+  const bi = bots.findIndex(b => b.id === id); if (bi >= 0) bots.splice(bi, 1);
+  refreshHost();
+}
+const b_confirm = { pending:null };
+$("h-freeze").onclick = async () => {
+  S.frozen = !S.frozen;
+  $("h-freeze").textContent = S.frozen ? "Unfreeze" : "Freeze room";
+  $("h-freeze").classList.toggle("gold", S.frozen);
+  await netRoom({ frozen:S.frozen });
+  toast(S.frozen ? "Students are frozen." : "Students can move again.");
+};
+$("h-gather").onclick = async () => {
+  S.gatherSeq++;
+  if (S.mode === "demo") demoGather(S.x, S.z, S.ry);
+  await netRoom({ gather_seq:S.gatherSeq, gx:+S.x.toFixed(2), gz:+S.z.toFixed(2), gry:+S.ry.toFixed(2) });
+  toast("Everyone is coming to you.");
+};
+$("h-refl").onclick = () => {
+  const list = [];
+  S.others.forEach(o => { if (!o.teacher && o.reflection && o.reflection[G.id]) list.push(o); });
+  list.sort((a, b) => a.name.localeCompare(b.name));
+  let html = '<div class="head"><p class="eyebrow">Final question</p><h2 class="display">Student answers</h2><button class="x" aria-label="Close">×</button></div><div class="body">';
+  html += '<p style="font-size:15px;color:var(--muted)">' + esc(REFLECT_Q) + "</p>";
+  html += list.length ? list.map(o => '<div class="refl"><b>' + esc(o.name) + "</b>" + esc(o.reflection[G.id]) + "</div>").join("") : "<p>No answers yet. Students get this question after all five stamps.</p>";
+  if (list.length) html += '<button class="btn small" id="rf-copy" style="margin-top:14px">Copy all answers</button>';
+  html += "</div>";
+  openModal(html);
+  const c = $("rf-copy");
+  if (c) c.onclick = () => {
+    const txt = list.map(o => o.name + "\t" + o.reflection[G.id].replace(/\s+/g, " ")).join("\n");
+    try{ navigator.clipboard.writeText(txt).then(() => toast("Copied. Paste into a spreadsheet.")); } catch(e){ toast("Copy didn't work in this browser."); }
+  };
+};
+$("h-end").onclick = () => {
+  openModal('<div class="head"><p class="eyebrow">End tour</p><h2 class="display">End the tour for everyone?</h2><button class="x" aria-label="Close">×</button></div><div class="body"><p>Students will see a "tour is over" screen. Their stamps and answers stay saved for you until you start a new tour.</p><button class="btn gold" id="end-yes">Yes, end it</button> <button class="btn ghost" id="end-no">Cancel</button></div>');
+  $("end-no").onclick = closeModal;
+  $("end-yes").onclick = async () => {
+    await netRoom({ ended:true });
+    closeModal();
+    S.ended = false; endScreen("Tour ended", "Students now see the end screen. Refresh this page to start a new tour.");
+  };
+};
+$("h-storm").onclick = () => { setShow(Date.now() + NET.skew); toast("The storm is starting. Watch together!"); };
+$("h-after").onclick = () => setShow(Date.now() + NET.skew - 119000);
+$("h-reset").onclick = () => { setShow(null); toast("The street is back to the morning of September 8."); };
+$("snd").onclick = () => { AUD.on = !AUD.on; $("snd").textContent = "Sound: " + (AUD.on ? "on" : "off"); audioInit(); $("snd").blur(); };
+$("h-hide").onclick = () => { const h = $("host"); h.classList.toggle("collapsed"); $("h-hide").textContent = h.classList.contains("collapsed") ? "‹" : "›"; };
+
+/* ================= CHARACTER CREATOR ================= */
+let preview = null;
+function buildCreator(){
+  const L = S.look;
+  const groups = [
+    ["Skin", "skin", "sw"], ["Hair", "hair", "chip"], ["Hair color", "hairColor", "sw"],
+    ["Shirt", "shirt", "sw"], ["Bottoms", "bottom", "chip"], ["Bottoms color", "bottomColor", "sw"], ["Hat", "hat", "chip"]
+  ];
+  $("cr-opts").innerHTML = groups.map(([label, key, kind]) =>
+    '<label class="lbl">' + label + '</label><div class="opt-row">' +
+    LOOK_OPTS[key].map(v => kind === "sw"
+      ? '<button class="sw' + (L[key] === v ? " on" : "") + '" data-k="' + key + '" data-v="' + v + '" style="background:' + v + '" aria-label="' + label + " " + v + '"></button>'
+      : '<button class="chip' + (L[key] === v ? " on" : "") + '" data-k="' + key + '" data-v="' + v + '">' + v.charAt(0).toUpperCase() + v.slice(1) + "</button>"
+    ).join("") + "</div>").join("");
+  $("cr-opts").querySelectorAll("button").forEach(b => b.onclick = () => { S.look[b.dataset.k] = b.dataset.v; buildCreator(); refreshPreview(); });
+}
+function refreshPreview(){
+  disposeAvatar(preview);
+  preview = makeAvatar(S.look, null, false);
+  preview.root.position.set(G.creator.at[0], 0, G.creator.at[1]);
+}
+function showCreator(){
+  S.look = validLook(store.get("museum:look") || randomLook());
+  $("creator").classList.remove("hidden");
+  buildCreator(); refreshPreview();
+  scene_mode = "creator";
+}
+let scene_mode = "attract";
+
+/* ================= FLOW ================= */
+function show(id){ ["s-title","s-teacher","s-end"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+$("j-code").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); });
+$("t-open").onclick = () => { show("s-teacher"); $("t-pass").focus(); };
+$("t-back").onclick = () => show("s-title");
+$("j-name").addEventListener("keydown", (e) => { if (e.key === "Enter") $("j-go").click(); });
+$("t-pass").addEventListener("keydown", (e) => { if (e.key === "Enter") $("t-go").click(); });
+
+$("j-go").onclick = async () => {
+  const code = $("j-code").value.trim().toUpperCase(), name = cleanName($("j-name").value);
+  const err = $("j-err"); err.textContent = "";
+  if (code.length !== 4){ err.textContent = "Type the 4-letter tour code."; return; }
+  if (name.length < 2){ err.textContent = "Type your first name and last initial."; return; }
+  if (BAD.test(name.replace(/[ .'-]/g, ""))){ err.textContent = "Please use your real name."; return; }
+  $("j-go").disabled = true; $("j-go").textContent = "Checking…";
+  try{
+    const room = await netFindRoom(code);
+    if (!room){ err.textContent = "No tour with that code. Check the board."; return; }
+    S.mode = "live"; setGallery(room.gallery || "cotton");
+  } catch(e){
+    if (e.status && e.status !== 404){ err.textContent = "Couldn't reach the museum. Try again in a moment."; return; }
+    S.mode = "demo"; setGallery(new URLSearchParams(location.search).get("gallery") || "cotton");
+  } finally { $("j-go").disabled = false; $("j-go").textContent = "Make my character"; }
+  S.role = "student"; S.code = code; S.name = name;
+  S.x = SPAWN.x; S.z = SPAWN.z; S.ry = SPAWN.ry;
+  show(null); showCreator();
+};
+$("t-go").onclick = async () => {
+  const err = $("t-err"); err.textContent = "";
+  if ($("t-pass").value.trim().toLowerCase() !== CFG.teacherPass){ err.textContent = "Wrong passcode."; return; }
+  const name = cleanName($("t-name").value) || "Teacher";
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const code = Array.from({ length:4 }, () => letters[Math.floor(Math.random()*letters.length)]).join("");
+  $("t-go").disabled = true; $("t-go").textContent = "Opening…";
+  const gal = $("t-gal").value; setGallery(gal);
+  try{ await netCreateRoom(code, gal); S.mode = "live"; }
+  catch(e){
+    if (e.status === 404 || (e.message || "").indexOf("museum_rooms") >= 0){ err.textContent = "Run the setup SQL in Supabase first (museum-setup.sql). Opening preview mode instead."; }
+    S.mode = "demo";
+  } finally { $("t-go").disabled = false; $("t-go").textContent = "Start a new tour"; }
+  S.role = "teacher"; S.code = code; S.name = name;
+  setTimeout(() => { show(null); showCreator(); }, S.mode === "demo" && err.textContent ? 1800 : 0);
+};
+$("cr-go").onclick = async () => {
+  audioInit();
+  store.set("museum:look", S.look);
+  $("cr-go").disabled = true; $("cr-go").textContent = "Entering…";
+  try{
+    if (S.mode === "live") await netJoin();
+    else S.id = uid();
+  } catch(e){
+    S.mode = "demo"; S.id = uid();
+    toast("Couldn't connect, so you're in preview mode.");
+  } finally { $("cr-go").disabled = false; $("cr-go").textContent = "Enter the museum"; }
+  enterMuseum();
+};
+function enterMuseum(){
+  $("creator").classList.add("hidden");
+  disposeAvatar(preview); preview = null;
+  S.me = makeAvatar(S.look, null, false);
+  if (S.role === "teacher"){ S.x = G.TSPAWN.x; S.z = G.TSPAWN.z; S.ry = G.TSPAWN.ry; $("h-gal").value = G.id; }
+  S.camYaw = S.ry;
+  camera.position.set(S.x - Math.sin(S.camYaw)*6, 4, S.z - Math.cos(S.camYaw)*6);
+  $("hud").classList.remove("hidden");
+  $("rt-code").textContent = S.code;
+  $("preview").classList.toggle("hidden", S.mode === "live");
+  if (S.role === "teacher"){ $("host").classList.remove("hidden"); $("h-code").textContent = S.code; $("passport").classList.add("hidden"); }
+  renderStamps(); renderEmoteBar();
+  S.inGame = true; scene_mode = "game"; NET.dirty = true; STORM.phase = null;
+  if (S.mode === "demo") startBots();
+  refreshHost();
+}
+
+/* ================= GALLERIES ================= */
+function setGallery(id){
+  const g = GALLERIES[id] || GALLERIES.cotton;
+  G = g; EX = g.EX; SPOTS = g.SPOTS; BLOCKS = g.BLOCKS; SPAWN = g.SPAWN;
+  RX = g.RX; RZ = g.RZ; WALL_H = g.H; REFLECT_Q = g.reflect;
+  ALL = EX.reduce((m, e) => m | e.m, 0);
+  if (!g.root){
+    g.root = new THREE.Group(); scene.add(g.root);
+    BUILD = g.root; g.build(); BUILD = scene;
+    mergeStatic(g.root);
+  }
+  Object.keys(GALLERIES).forEach(k => { const o = GALLERIES[k]; if (o.root) o.root.visible = (o === g); });
+  if (!g.storm) resetAtmosphere(); else { STORM.phase = null; SHELTER = false; }
+  $("h-show").classList.toggle("hidden", !g.storm); $("snd").classList.toggle("hidden", !g.storm);
+  if (preview) preview.root.position.set(G.creator.at[0], 0, G.creator.at[1]);
+}
+function moveToGallery(){
+  closeModal();
+  const sp = S.role === "teacher" ? G.TSPAWN : SPAWN;
+  S.x = sp.x + (S.role === "teacher" ? 0 : (Math.random() - 0.5)*6); S.z = sp.z + (S.role === "teacher" ? 0 : (Math.random() - 0.5)*1.5); S.ry = sp.ry; S.camYaw = S.ry;
+  resolveCollisions(S);
+  if (S.me){ S.me.root.position.set(S.x, 0, S.z); camera.position.set(S.x - Math.sin(S.camYaw)*6, 4, S.z - Math.cos(S.camYaw)*6); }
+  bots.forEach((b, i) => { b.o.x = b.o.tx = SPAWN.x - 6 + (i%5)*3; b.o.z = b.o.tz = SPAWN.z - 1 - Math.floor(i/5)*1.6; const p = { x:b.o.tx, z:b.o.tz }; resolveCollisions(p); b.o.x = b.o.tx = p.x; b.o.z = b.o.tz = p.z; b.goal = null; b.wait = 2 + Math.random()*4; });
+  renderStamps(); refreshHost.sig = null; refreshHost(); NET.dirty = true;
+}
+$("h-gal").addEventListener("change", async (e) => {
+  const v = e.target.value; if (!GALLERIES[v] || v === G.id) return;
+  S.show = null; S.showStr = "";
+  setGallery(v); moveToGallery();
+  await netRoom({ gallery:v, show:"" });
+  toast("Everyone is moving to " + G.where + ".");
+});
+
+/* ================= LOOP ================= */
+let last = performance.now();
+function loop(t){
+  const dt = Math.min(0.05, (t - last)/1000); last = t;
+  if (ginWheel) ginWheel.rotation.x += dt*0.8;
+  if (scene_mode === "attract"){
+    const a = t*0.00006, A = G.attract;
+    camera.position.set(Math.sin(a)*A.rx, A.y, (A.z0 || 0) + Math.cos(a)*A.rz);
+    camera.lookAt(A.look[0], A.look[1], A.look[2]);
+  } else if (scene_mode === "creator"){
+    const C = G.creator; camera.position.set(C.cam[0], C.cam[1], C.cam[2]); camera.lookAt(C.at[0], 1.25, C.at[1]);
+    if (preview) preview.root.rotation.y = t*0.0008;
+  } else if (scene_mode === "game"){
+    updateMe(dt);
+    if (S.mode === "demo") botTick(dt);
+    updateOthers(dt);
+    checkNear(t);
+    netTick(t);
+  }
+  if (G.storm) stormTick(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+/* ================= BOOT ================= */
+function boot(){
+  const opts = Object.keys(GALLERIES).map(k => '<option value="' + k + '">' + esc(GALLERIES[k].name) + "</option>").join("");
+  $("t-gal").innerHTML = opts; $("h-gal").innerHTML = opts;
+  const qg = new URLSearchParams(location.search).get("gallery");
+  setGallery(GALLERIES[qg] ? qg : "cotton");
+  if (GALLERIES[qg]) $("t-gal").value = qg;
+  requestAnimationFrame(loop);
+  const q = new URLSearchParams(location.search).get("code");
+  if (q) $("j-code").value = q.toUpperCase().slice(0, 4);
+  window.__museum = { STORM, showTime, get SHELTER(){ return SHELTER; }, NET, S, get EX(){ return EX; }, get G(){ return G; }, keys, CFG, applyRoom, openExhibit, bots, renderer, setGallery, moveToGallery };
+}
+const fontsReady = (document.fonts && document.fonts.load)
+  ? Promise.race([Promise.all([document.fonts.load("40px 'IM Fell English'"), document.fonts.load("40px 'Atkinson Hyperlegible'"), document.fonts.load("bold 40px 'Atkinson Hyperlegible'")]), new Promise(r => setTimeout(r, 2500))])
+  : Promise.resolve();
+fontsReady.then(boot, boot);
+})();
+</script>
+</body>
+</html>

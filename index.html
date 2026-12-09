@@ -56,10 +56,14 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-s
 #passport .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .stamps{display:flex;gap:8px;flex-wrap:wrap;max-width:300px}
 .stamp{width:44px;height:44px;border-radius:50%;border:2px dashed #a8987a;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.05;text-align:center;color:#a8987a;font-weight:700;padding:2px}
+button.stamp{font-family:inherit;background:transparent;cursor:pointer}
+button.stamp:hover{border-color:var(--ink)}
 .stamp.on{border:2px solid var(--red);color:var(--red);background:rgba(142,31,35,.08);transform:rotate(-8deg)}
 .stamp.pop{animation:pop .6s ease}
 @keyframes pop{0%{transform:scale(2) rotate(-20deg);opacity:0}60%{transform:scale(.9) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
 #reflectBtn{margin-top:8px;font-size:13px}
+#reflectBtn.pop{animation:pulse 1s ease 3}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 4px rgba(201,162,74,.5)}}
 #roomtag{position:absolute;right:16px;top:16px;background:rgba(20,18,16,.78);color:var(--paper);border:1px solid rgba(201,162,74,.5);border-radius:6px;padding:8px 12px;font-size:13px;pointer-events:auto}
 #roomtag b{color:var(--gold-2);letter-spacing:.15em}
 #prompt{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(20,18,16,.88);color:var(--paper);border:1px solid var(--gold);padding:12px 20px;border-radius:999px;font-size:17px;white-space:nowrap}
@@ -94,6 +98,16 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-s
 .ans:hover{border-color:var(--ink)}
 .ans.wrong{border-color:var(--red);background:#f6dcdc;animation:shake .35s}
 .ans.right{border-color:#2d6a3e;background:#dbefdc}
+.task{border:2px dashed #b08a3c;background:#fff6d8;border-radius:6px;padding:12px 16px;margin:0 0 16px;font-size:16px;line-height:1.45}
+.task b{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7a5a1a;margin-bottom:4px}
+.task .hint{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.task.done{border-style:solid;border-color:#2d6a3e;background:#e6f3e6}
+.task.miss{animation:shake .35s}
+.sent{border-radius:3px;transition:background .2s}
+.hl-mode .sent{cursor:pointer}
+.hl-mode .sent:hover{background:rgba(226,196,119,.35)}
+.sent.hl{background:#ffe066;box-shadow:0 0 0 2px #ffe066}
+.sent.no{background:#f6dcdc}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fb{font-size:15px;margin-top:8px;min-height:22px}
 .got{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700;color:var(--red)}
@@ -629,6 +643,30 @@ const EX_REVIEW = [
          "The Treaty of Guadalupe Hidalgo started the war."],
       c:0, why:"Once Texas joined the U.S., Mexico's quarrel became a U.S. border dispute." } }
 ];
+// Highlight tasks: things from the study guide the board questions don't ask about.
+const HL_REVIEW = {
+  regions:   [{ task:"Highlight the sentence that names the region with the least rainfall and the highest elevations.", find:"least rainfall" },
+              { task:"Highlight the sentence that describes the region where Wichita Falls is.", find:"home to Wichita Falls" }],
+  natives:   [{ task:"Highlight the sentence that explains how Gulf tribes found their food.", find:"moved along the coast" },
+              { task:"Highlight the sentence that explains why Plains tribes moved from place to place.", find:"followed the buffalo" }],
+  explorers: [{ task:"Highlight why Cabeza de Vaca's account matters to historians.", find:"first written record" },
+              { task:"Highlight what Álvarez de Pineda did in 1519.", find:"first European to map" }],
+  missions:  [{ task:"Highlight what Francisco Hidalgo (the missionary, not Miguel Hidalgo) did.", find:"wrote to French officials" },
+              { task:"Highlight the sentence that explains how the Grito de Dolores changed who ruled Texas.", find:"Grito de Dolores" }],
+  empres:    [{ task:"Highlight the sentence that explains what it means that the plan \"worked too well.\"", find:"outnumbered Tejanos" },
+              { task:"Highlight what happened in the Fredonian Rebellion.", find:"Fredonian Rebellion" }],
+  tension:   [{ task:"Highlight what the Mier y Terán Report warned Mexico about.", find:"Mier y Terán Report warned" },
+              { task:"Highlight why Texans in the Turtle Bayou Resolutions claimed loyalty to Santa Anna.", find:"Turtle Bayou Resolutions" }],
+  battles:   [{ task:"Highlight the sentence that names the FIRST battle of the Revolution.", find:"Battle of Gonzales" },
+              { task:"Highlight what happened at Goliad.", find:"Goliad Massacre" }],
+  travis:    [{ task:"Highlight the sentence that explains how the Alamo, a defeat, still helped Texas win.", find:"The siege delayed Santa Anna" },
+              { task:"Highlight where Texans shouted \"Remember the Alamo!\"", find:"Remember the Alamo!\" at San Jacinto" }],
+  republic:  [{ task:"Highlight the definition of a republic.", find:"citizens elect representatives" },
+              { task:"Highlight who moved the capital to Austin and is called the \"Father of Texas Education.\"", find:"moved the capital to Austin" }],
+  annex:     [{ task:"Highlight what the Treaty of Guadalupe Hidalgo set as the border.", find:"Treaty of Guadalupe Hidalgo (1848)" },
+              { task:"Highlight the sentence that lists the five key dates to know.", find:"Dates to know" }]
+};
+EX_REVIEW.forEach(e => { e.hl = HL_REVIEW[e.id]; });
 const REFLECT_REVIEW = "Claim, evidence, reasoning: Was annexation the best choice for Texas in 1845? State your claim, give at least two specific facts as evidence, explain your reasoning, and include what someone who disagrees might say.";
 const REFLECT_FORDS = "Lincoln issued the Emancipation Proclamation in 1863, but enslaved Texans were not told they were free until June 19, 1865. Why did it take so long for freedom to reach Texas? Use at least one fact from the museum.";
 
@@ -2682,8 +2720,14 @@ function countStamps(){ return EX.filter(e => S.stamps & e.m).length; }
 function renderStamps(popIdx){
   $("stamps").innerHTML = EX.map((ex, i) => {
     const on = S.stamps & ex.m;
-    return '<div class="stamp' + (on ? " on" : "") + (popIdx === i ? " pop" : "") + '" title="' + ex.title + '">' + (on ? ex.stamp.replace(/\n/g, "<br>") : ex.n) + "</div>";
+    return '<button type="button" class="stamp' + (on ? " on" : "") + (popIdx === i ? " pop" : "") + '" data-i="' + i + '" title="' + esc(ex.title) + (on ? " (click to review)" : "") + '">' + (on ? ex.stamp.replace(/\n/g, "<br>") : ex.n) + "</button>";
   }).join("");
+  $("stamps").querySelectorAll(".stamp").forEach(b => b.onclick = () => {
+    const ex = EX[+b.dataset.i]; b.blur();
+    if (!ex || !S.inGame) return;
+    if (S.stamps & ex.m) openExhibit(ex);
+    else toast("Find exhibit " + ex.n + " (" + ex.title + ") in the museum to earn this stamp.");
+  });
   $("reflectBtn").classList.toggle("hidden", (S.stamps & ALL) !== ALL || S.role === "teacher");
   $("reflectBtn").textContent = S.reflection[G.id] ? "Edit final answer" : "Final question";
 }
@@ -2696,22 +2740,64 @@ function closeModal(){ $("modal").classList.add("hidden"); S.modalOpen = false; 
 $("modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]); }
 
+function splitSentences(p){
+  const out = [];
+  p.split(/(?<=[.!?]["”)]?)\s+(?=["“A-Z])/).forEach(x => {
+    if (out.length && /\b[A-Z]\.["”]?$/.test(out[out.length - 1])) out[out.length - 1] += " " + x; else out.push(x);
+  });
+  return out;
+}
 function openExhibit(ex){
-  const i = EX.indexOf(ex), got = S.stamps & ex.m;
+  const i = EX.indexOf(ex), got = S.stamps & ex.m, teacher = S.role === "teacher";
+  const tasks = ex.hl || [];
+  S.hlDone = S.hlDone || {};
+  let step = (got || teacher) ? tasks.length : Math.min(tasks.length, S.hlDone[ex.id] || 0);
   const order = ex.q.a.map((t, k) => k).sort((a, b) => ((a*7 + i*3) % 4) - ((b*7 + i*3) % 4));
-  let html = '<div class="head"><p class="eyebrow">Exhibit ' + ex.n + ' of ' + EX.length + '</p><h2 class="display">' + esc(ex.title) + '</h2><button class="x" aria-label="Close">×</button></div><div class="body">';
-  html += ex.p.map(p => "<p>" + esc(p) + "</p>").join("");
-  if (S.role === "teacher"){
-    html += '<div class="q"><h3>Student question</h3><div class="prompt">' + esc(ex.q.prompt) + '</div><p style="font-size:15px">Answer: ' + esc(ex.q.a[ex.q.c]) + "</p></div>";
+  let html = '<div class="head"><p class="eyebrow">Exhibit ' + ex.n + ' of ' + EX.length + '</p><h2 class="display">' + esc(ex.title) + '</h2><button class="x" aria-label="Close">×</button></div><div class="body" id="m-body">';
+  if (tasks.length && !teacher && !got) html += '<div class="task" id="m-task" role="status"></div>';
+  html += ex.p.map(p => "<p>" + splitSentences(p).map(sn => {
+    const t = tasks.findIndex(tk => sn.indexOf(tk.find) >= 0);
+    return '<span class="sent' + (t >= 0 && t < step ? " hl" : "") + '" data-t="' + t + '">' + esc(sn) + "</span>";
+  }).join(" ") + "</p>").join("");
+  if (teacher){
+    html += '<div class="q"><h3>Student tasks</h3>';
+    if (tasks.length) html += tasks.map((tk, k) => '<p style="font-size:15px;margin:0 0 6px">Highlight ' + (k + 1) + ": " + esc(tk.task.replace(/^Highlight /, "")) + "</p>").join("");
+    html += '<div class="prompt" style="margin-top:10px">' + esc(ex.q.prompt) + '</div><p style="font-size:15px">Answer: ' + esc(ex.q.a[ex.q.c]) + "</p></div>";
   } else if (got){
-    html += '<div class="got"><div class="bigstamp">' + ex.stamp.replace(/\n/g, "<br>") + '</div>Stamp collected</div>';
+    html += '<div class="q"><h3>Your answer</h3><div class="prompt">' + esc(ex.q.prompt) + '</div>';
+    html += order.map(k => '<button class="ans' + (k === ex.q.c ? " right" : "") + '" disabled>' + esc(ex.q.a[k]) + "</button>").join("");
+    html += '<div class="got"><div class="bigstamp">' + ex.stamp.replace(/\n/g, "<br>") + '</div><span>Stamp collected. ' + esc(ex.q.why) + "</span></div></div>";
   } else {
-    html += '<div class="q"><h3>Earn your stamp</h3><div class="prompt">' + esc(ex.q.prompt) + '</div>';
+    html += '<div class="q" id="m-q"' + (step < tasks.length ? ' hidden' : '') + '><h3>Earn your stamp</h3><div class="prompt">' + esc(ex.q.prompt) + '</div>';
     html += order.map(k => '<button class="ans" data-k="' + k + '">' + esc(ex.q.a[k]) + "</button>").join("");
     html += '<div class="fb" id="m-fb"></div></div>';
   }
   html += "</div>";
   openModal(html);
+  const body = $("m-body"), taskEl = $("m-task");
+  function renderTask(msg){
+    if (!taskEl) return;
+    if (step < tasks.length){
+      body.classList.add("hl-mode"); taskEl.classList.remove("done");
+      taskEl.innerHTML = "<b>Highlight " + (step + 1) + " of " + tasks.length + "</b>" + esc(tasks[step].task) + '<span class="hint">' + (msg || "Click the sentence in the reading below.") + "</span>";
+    } else {
+      body.classList.remove("hl-mode"); taskEl.classList.add("done");
+      taskEl.innerHTML = "<b>Highlights done</b>Nice reading. Now answer the question below to earn your stamp.";
+      const q = $("m-q"); if (q){ q.hidden = false; }
+    }
+  }
+  renderTask();
+  body.querySelectorAll(".sent").forEach(el => el.onclick = () => {
+    if (!body.classList.contains("hl-mode")) return;
+    if (+el.dataset.t === step){
+      el.classList.add("hl"); step++; S.hlDone[ex.id] = step; renderTask();
+      if (step >= tasks.length){ const q = $("m-q"); if (q) q.scrollIntoView({ behavior:"smooth", block:"nearest" }); }
+    } else {
+      el.classList.add("no"); setTimeout(() => el.classList.remove("no"), 700);
+      taskEl.classList.remove("miss"); void taskEl.offsetWidth; taskEl.classList.add("miss");
+      renderTask("Not that one. Read carefully and try again.");
+    }
+  });
   $("m-sheet").querySelectorAll(".ans").forEach(b => b.onclick = () => {
     const k = +b.dataset.k;
     if (k === ex.q.c){
@@ -2720,7 +2806,10 @@ function openExhibit(ex){
       S.stamps |= ex.m; NET.dirty = true; NET.lastBeat = 0;
       $("m-fb").innerHTML = '<div class="got"><div class="bigstamp">' + ex.stamp.replace(/\n/g, "<br>") + '</div><span>Correct! ' + esc(ex.q.why) + "</span></div>";
       renderStamps(i);
-      if ((S.stamps & ALL) === ALL) setTimeout(() => { if (!S.modalOpen || $("m-sheet").querySelector(".got")) openReflection(true); }, 1600);
+      if ((S.stamps & ALL) === ALL){
+        $("m-fb").insertAdjacentHTML("beforeend", '<p style="margin:10px 0 0;font-weight:700">Passport complete! When you are ready, click Final question in your passport.</p>');
+        $("reflectBtn").classList.add("pop");
+      }
     } else {
       b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
       $("m-fb").textContent = "Not quite. Reread the exhibit and try again.";

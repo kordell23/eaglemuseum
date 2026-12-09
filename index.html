@@ -54,7 +54,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-s
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #passport{position:absolute;left:16px;top:16px;background:rgba(243,234,214,.94);border:1px solid #b9a77f;border-radius:6px;padding:10px 14px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #passport .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.stamps{display:flex;gap:8px}
+.stamps{display:flex;gap:8px;flex-wrap:wrap;max-width:300px}
 .stamp{width:44px;height:44px;border-radius:50%;border:2px dashed #a8987a;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.05;text-align:center;color:#a8987a;font-weight:700;padding:2px}
 .stamp.on{border:2px solid var(--red);color:var(--red);background:rgba(142,31,35,.08);transform:rotate(-8deg)}
 .stamp.pop{animation:pop .6s ease}
@@ -183,7 +183,7 @@ input.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-s
   <div id="prompt" class="hidden"></div>
   <div id="frozen" class="hidden">Frozen. Eyes on your teacher.</div>
   <div id="emotes"></div>
-  <div id="help">WASD to walk · arrows to look · E to explore · 1–6 for emotes</div>
+  <div id="help">WASD to walk · arrows to look · E to explore · F to high five · 1–6 for emotes</div>
   <div id="preview" class="hidden">Preview mode · not connected</div>
 </div>
 
@@ -507,6 +507,129 @@ const EX_EUROPE = [
       c:0, why:"The potato famine pushed millions of Irish people to leave, and some settled in southeast Texas." } }
 ];
 const REFLECT_EUROPE = "Choose one immigrant group from the museum. Why did they come to Texas, and how do they still shape Texas today? Use evidence from at least one exhibit.";
+const EX_REVIEW = [
+  { id:"regions", n:1, short:"Regions", title:"The Regions of Texas", stamp:"REGIONS",
+    p:[
+      "Texas has four major natural regions. The Coastal Plains run along the Gulf of Mexico and include Houston and Corpus Christi. With Gulf ports for trade, flat land, more rainfall, fertile soil, and major oil fields like Spindletop, the Coastal Plains have the most people in Texas.",
+      "The Great Plains cover the Panhandle and west-central Texas, including Amarillo, Abilene, and Lubbock. The land is flat and semi-arid, good for ranching, cotton, and wheat. The North Central Plains, home to Wichita Falls and Fort Worth, have rolling prairies with oil and ranching.",
+      "The Mountains and Basins region in far West Texas, including El Paso and Big Bend, has the least rainfall and the highest elevations in the state."
+    ],
+    q:{ prompt:"What is one geographic reason the Coastal Plains became the most populated region of Texas?",
+      a:["Gulf ports for trade, plus more rainfall and fertile soil",
+         "It has the highest elevations in Texas",
+         "It gets the least rainfall in the state",
+         "It is the region farthest from any water"],
+      c:0, why:"Ports, flat land, rain, fertile soil, and oil all drew people to the Coastal Plains." } },
+  { id:"natives", n:2, short:"Native Texans", title:"Native Texans", stamp:"NATIVE\nTEXANS",
+    p:[
+      "Geography shaped how Native Texans lived. Some groups were nomadic, moving from place to place to find food. Others were sedentary, staying in one place to farm.",
+      "Gulf tribes like the Karankawa and Atakapa were nomadic. They moved along the coast and between islands to fish, hunt, and gather. Plains tribes like the Comanche, Apache, and Kiowa were nomadic too. They followed the buffalo across open grasslands and were skilled horse riders.",
+      "The Caddo (Southeastern culture) lived in East Texas, where rainfall and rich soil let them farm corn, beans, and squash, so they were sedentary. The Jumano (Pueblo culture) farmed along the Rio Grande and built adobe homes. Compare the Caddo house and the tipi in this room."
+    ],
+    q:{ prompt:"A tribe stays in one place and farms corn, beans, and squash. Which group and region does this best describe?",
+      a:["The Caddo of East Texas, where rain and rich soil supported farming",
+         "The Comanche of the Great Plains",
+         "The Karankawa of the Gulf Coast",
+         "The Kiowa, who followed the buffalo herds"],
+      c:0, why:"The Caddo were sedentary farmers because East Texas had the rain and soil for it." } },
+  { id:"explorers", n:3, short:"Explorers", title:"Spanish Explorers", stamp:"EXPLOR-\nERS",
+    p:[
+      "In 1519, Alonso Álvarez de Pineda became the first European to map the Texas coast. Around the same time, Hernán Cortés conquered the Aztec Empire and founded Veracruz, the first Spanish settlement on the mainland.",
+      "In 1528, Álvar Núñez Cabeza de Vaca was shipwrecked on the Texas coast. He lived among Native peoples for years, and his account is the first written record of Texas Native cultures. His stories also fed rumors of wealthy cities to the north.",
+      "Those rumors sent Francisco Vázquez de Coronado searching for Cíbola, the legendary Seven Cities of Gold, from 1540 to 1542. He never found any gold."
+    ],
+    q:{ prompt:"What was one effect of Cabeza de Vaca's stories about wealthy cities?",
+      a:["Coronado went searching for the Seven Cities of Gold.",
+         "Pineda became the first to map the Texas coast.",
+         "Cortés conquered the Aztec Empire.",
+         "Spain stopped exploring north of Mexico."],
+      c:0, why:"Cabeza de Vaca's stories fed rumors of riches, which led to Coronado's search for Cíbola." } },
+  { id:"missions", n:4, short:"Missions", title:"Missions and Mexican Independence", stamp:"MIS-\nSIONS",
+    p:[
+      "Spain used three institutions to hold Texas: missions to convert Native Americans and teach them Spanish ways, presidios for military protection, and ranchos and villas for civilian settlers. San Antonio, founded in 1718, combined all three.",
+      "Damián Massanet helped found San Francisco de los Tejas, the first East Texas mission, in 1690. Francisco Hidalgo wrote to French officials to pressure Spain into returning to East Texas. Antonio Margil de Jesús founded several missions, including San José in San Antonio in 1720.",
+      "The mission system largely failed. Disease devastated Native populations, many groups resisted giving up their cultures, and too few Spanish settlers came. Then on September 16, 1810, Father Miguel Hidalgo's Grito de Dolores began Mexico's war for independence, which ended Spanish rule in Texas in 1821."
+    ],
+    q:{ prompt:"Why did the Spanish mission system largely fail?",
+      a:["Disease, Native resistance, and too few Spanish settlers",
+         "Spain ran out of adobe to build missions",
+         "There were no Native Americans living in Texas",
+         "The United States captured every mission"],
+      c:0, why:"Disease killed many Native people, many groups resisted, and few Spanish settlers came." } },
+  { id:"empres", n:5, short:"Empresarios", title:"Empresarios and Austin's Colony", stamp:"EMPRE-\nSARIOS",
+    p:[
+      "After independence in 1821, Mexico needed settlers to develop Texas and act as a buffer against Comanche raids and U.S. expansion. It awarded land grants to empresarios, who recruited settlers in exchange for large tracts of land.",
+      "Stephen F. Austin, the \"Father of Texas,\" settled the Old Three Hundred and became the most successful empresario. He started a wave of Anglo immigration that reshaped Texas.",
+      "The plan worked too well. So many Anglos came that they outnumbered Tejanos and kept their U.S. customs and loyalties. In 1826, empresario Haden Edwards declared an independent republic near Nacogdoches in the Fredonian Rebellion, and Mexico grew suspicious of Anglo loyalty."
+    ],
+    q:{ prompt:"Why did Mexico want empresarios to bring settlers into Texas?",
+      a:["To develop Texas and create a buffer against Comanche raids and U.S. expansion",
+         "To prepare Texas to join the United States",
+         "To search for the Seven Cities of Gold",
+         "To build new Spanish missions"],
+      c:0, why:"Mexico wanted Texas settled and protected, but the plan brought in more Anglos than Mexico expected." } },
+  { id:"tension", n:6, short:"Road to War", title:"The Road to Revolution", stamp:"ROAD\nTO WAR",
+    p:[
+      "In 1829, the Mier y Terán Report warned Mexico that U.S. settlers greatly outnumbered Tejanos in East Texas and that Mexican influence there had weakened.",
+      "Mexico responded with the Law of April 6, 1830. It banned further immigration from the United States, added customs duties (taxes on imports), and sent more troops to Texas. Texans resented the taxes and the soldiers.",
+      "In 1832, Texans clashed with Mexican troops in the Anahuac Disturbances. In the Turtle Bayou Resolutions, they claimed loyalty to the Constitution of 1824 and to Santa Anna, who was then fighting the centralist government. In 1834, Stephen F. Austin was jailed in Mexico City after delivering Texans' petitions. In 1835, fighting began at Gonzales."
+    ],
+    q:{ prompt:"Which list shows the correct cause-and-effect order?",
+      a:["Mier y Terán Report → Law of April 6, 1830 → Anahuac Disturbances",
+         "Law of April 6, 1830 → Mier y Terán Report → Anahuac Disturbances",
+         "Anahuac Disturbances → Mier y Terán Report → Law of April 6, 1830",
+         "Battle of Gonzales → Law of April 6, 1830 → Mier y Terán Report"],
+      c:0, why:"The report warned Mexico, the law cracked down, and Texans pushed back at Anahuac." } },
+  { id:"battles", n:7, short:"Revolution", title:"The Texas Revolution", stamp:"REVOLU-\nTION",
+    p:[
+      "The Texas Revolution began on October 2, 1835, at the Battle of Gonzales, where Texans dared Mexican soldiers to \"Come and Take It\" when they tried to take back a cannon.",
+      "From February 23 to March 6, 1836, Santa Anna's army besieged the Alamo. All the defenders, including William B. Travis, James Bowie, and David Crockett, were killed. While the Alamo was under siege, delegates signed the Texas Declaration of Independence at Washington-on-the-Brazos on March 2. On March 27, Santa Anna ordered Fannin's surrendered men executed in the Goliad Massacre.",
+      "On April 21, 1836, Sam Houston's army made a surprise attack at San Jacinto and won in about 18 minutes. Santa Anna was captured, and the Treaties of Velasco ended Mexican rule in Texas."
+    ],
+    q:{ prompt:"Why is the Battle of San Jacinto considered the most important battle of the Revolution?",
+      a:["Texans won, Santa Anna was captured, and the Treaties of Velasco ended Mexican rule.",
+         "It was the first battle of the Revolution.",
+         "It was where the Declaration of Independence was signed.",
+         "Texans lost, but it inspired thousands of new volunteers."],
+      c:0, why:"San Jacinto won the war. Gonzales was the first battle, not San Jacinto." } },
+  { id:"travis", n:8, short:"Travis Letter", title:"Victory or Death", stamp:"TRAVIS",
+    p:[
+      "From William B. Travis's letter from the Alamo, February 24, 1836: \"To the People of Texas & All Americans in the World. Fellow Citizens & compatriots: I am besieged by a thousand or more of the Mexicans under Santa Anna. ... I have answered the demand with a cannon shot, & our flag still waves proudly from the walls. I shall never surrender or retreat. Then, I call on you in the name of Liberty, of patriotism & everything dear to the American character, to come to our aid with all dispatch. ... Victory or Death.\"",
+      "Travis wrote to \"All Americans in the World\" because he wanted sympathy, volunteers, money, and supplies from the United States, not just from Texas. His letter had two big purposes: to call for help (\"come to our aid with all dispatch\") and to show the defenders would never give up (\"I shall never surrender or retreat\").",
+      "The Alamo was a military defeat, but it still helped Texas win. The siege delayed Santa Anna, giving Houston time to organize his army and the convention time to declare independence. Anger over the defenders' deaths inspired Texans, who shouted \"Remember the Alamo!\" at San Jacinto."
+    ],
+    q:{ prompt:"Which phrase from the letter shows Travis was asking for reinforcements?",
+      a:["\"come to our aid with all dispatch\"",
+         "\"I shall never surrender or retreat\"",
+         "\"our flag still waves proudly from the walls\"",
+         "\"I am besieged by a thousand or more of the Mexicans\""],
+      c:0, why:"\"Come to our aid\" is a call for help. \"Never surrender\" shows defiance." } },
+  { id:"republic", n:9, short:"Houston & Lamar", title:"Houston vs. Lamar", stamp:"REPUB-\nLIC",
+    p:[
+      "After the Revolution, Texas became a republic, a government in which citizens elect representatives, under the Constitution of 1836. The Texas Rangers defended frontier settlements.",
+      "Sam Houston was president twice (1836–1838 and 1841–1844). He wanted peace with Native Americans and negotiated a treaty with the Cherokee. He cut spending, reduced the debt, and favored joining the United States. He is remembered as the hero of San Jacinto.",
+      "Mirabeau B. Lamar (1838–1841) wanted Native Americans removed, and the Cherokee War of 1839 drove the Cherokee from Texas. His wars, heavy spending, and paper money made the debt soar. He opposed annexation, moved the capital to Austin, and is called the \"Father of Texas Education.\""
+    ],
+    q:{ prompt:"How did Houston's and Lamar's Native American policies affect the Republic's debt?",
+      a:["Houston's peace kept costs low; Lamar's wars were expensive and raised the debt.",
+         "Lamar's peace treaties paid off the debt; Houston's wars raised it.",
+         "Both men's policies had no effect on the debt.",
+         "Both men started wars that helped pay off the debt."],
+      c:0, why:"Peace is cheaper than war. Houston cut the debt, and Lamar's wars made it soar." } },
+  { id:"annex", n:10, short:"Annexation", title:"Annexation and War", stamp:"ANNEX-\nATION",
+    p:[
+      "Most Texans wanted to join the United States for protection from Mexico and relief from the Republic's debts. A U.S. annexation treaty failed in the Senate in 1844, so Congress approved a joint resolution instead. Texas became the 28th state in 1845.",
+      "Mexico had never recognized Texas independence and saw annexation as an act of aggression. The two countries also disagreed about the border: the United States claimed the Rio Grande, and Mexico claimed the Nueces River. That boundary dispute led to the U.S.-Mexican War (1846–1848).",
+      "The Treaty of Guadalupe Hidalgo (1848) ended the war and set the Rio Grande as the border. Dates to know: 1519 (Pineda maps the coast), 1718 (San Antonio founded), 1821 (Mexican independence), 1836 (Texas independence), and 1845 (annexation)."
+    ],
+    q:{ prompt:"Texas independence in 1836 did not start a war with the United States, but annexation in 1845 did. Why?",
+      a:["Annexation brought the U.S. in directly and created a border dispute over the Rio Grande and Nueces River.",
+         "Texas declared war on Mexico as soon as it became a state.",
+         "Mexico had already recognized Texas independence in 1836.",
+         "The Treaty of Guadalupe Hidalgo started the war."],
+      c:0, why:"Once Texas joined the U.S., Mexico's quarrel became a U.S. border dispute." } }
+];
+const REFLECT_REVIEW = "Claim, evidence, reasoning: Was annexation the best choice for Texas in 1845? State your claim, give at least two specific facts as evidence, explain your reasoning, and include what someone who disagrees might say.";
 const REFLECT_FORDS = "Lincoln issued the Emancipation Proclamation in 1863, but enslaved Texans were not told they were free until June 19, 1865. Why did it take so long for freedom to reach Texas? Use at least one fact from the museum.";
 
 /* ================= ROOM LAYOUT ================= */
@@ -563,6 +686,16 @@ const BLOCKS_EUROPE = [{ x0:22.5, x1:29.5, z0:21.1, z1:26.9 }];
 (() => { const fx = (-98.87 + 100.05)*5.14, fz = -(30.27 - 31.2)*6; BLOCKS_EUROPE.push({ x0:fx - 1.9, x1:fx + 1.9, z0:fz - 1.9, z1:fz + 1.9 }); })();
 Object.keys(SPOTS_EUROPE).forEach(k => { const [x, z] = SPOTS_EUROPE[k].stand; BLOCKS_EUROPE.push({ x0:x - 1.15, x1:x + 1.15, z0:z - 0.35, z1:z + 0.35 }); });
 
+const SPOTS_REVIEW = {};
+[["regions", -1, 31], ["natives", 1, 31], ["explorers", -1, 18], ["missions", 1, 18], ["empres", -1, 2], ["tension", 1, 2], ["battles", -1, -14], ["travis", 1, -14], ["republic", -1, -32], ["annex", 1, -32]]
+  .forEach(([id, s, z]) => { SPOTS_REVIEW[id] = { panel:[9.95*s, z, -Math.PI/2*s], marker:[7.9*s, z] }; });
+const BLOCKS_REVIEW = [
+  { x0:-5.4, x1:-1.8, z0:29.2, z1:32.8 }, { x0:2.2, x1:5.0, z0:29.6, z1:32.4 },
+  { x0:-3.1, x1:3.1, z0:17.6, z1:18.5 }, { x0:-4.4, x1:-2.0, z0:1.3, z1:2.7 },
+  { x0:-3.7, x1:3.7, z0:-14.5, z1:-13.4 }, { x0:4.2, x1:5.8, z0:-11.3, z1:-9.7 }
+];
+[[3, 2], [6.2, -11.6], [-1.6, -31], [1.4, -31]].forEach(([x, z]) => BLOCKS_REVIEW.push({ x0:x - 0.35, x1:x + 0.35, z0:z - 0.35, z1:z + 0.35 }));
+
 const GALLERIES = {
   cotton: { id:"cotton", name:"Early Statehood: Cotton, Slavery & a Changing Economy", where:"the Early Statehood gallery",
     EX:EX_COTTON, SPOTS:SPOTS_COTTON, BLOCKS:BLOCKS_COTTON, reflect:REFLECT_COTTON,
@@ -594,9 +727,18 @@ const GALLERIES = {
     attract:{ rx:10, rz:6, y:7.2, z0:26, look:[2, 0, 2] }, creator:{ at:[19.5, 18.5], cam:[22.2, 1.9, 21.2] },
     panelScale:1, panelY:3,
     botAnswer:"Germans came for cheap land and a better life. Today towns like Fredericksburg and New Braunfels and festivals like Wurstfest still show German culture in Texas.",
-    build(){ buildEurope(); } }
+    build(){ buildEurope(); } },
+  review: { id:"review", name:"Test Review: Texas Through Time", where:"the Texas Through Time review hall",
+    EX:EX_REVIEW, SPOTS:SPOTS_REVIEW, BLOCKS:BLOCKS_REVIEW, reflect:REFLECT_REVIEW,
+    RX:10, RZ:42, H:7, SPAWN:{ x:0, z:36.5, ry:Math.PI }, TSPAWN:{ x:0, z:33.5, ry:0 },
+    fogNear:45, fogFar:120,
+    attract:{ rx:3, rz:3, y:5.2, z0:36, look:[0, 1.6, 15] }, creator:{ at:[2.5, 35.5], cam:[2.5, 1.9, 39.2] },
+    panelScale:0.8, panelY:2.9,
+    botAnswer:"Annexation was the best choice because Texas needed protection from Mexico and relief from its debts. Someone who disagrees could say it caused the U.S.-Mexican War.",
+    build(){ buildReview(); } }
 };
-[...EX_COTTON, ...EX_FORDS, ...EX_GALV, ...EX_EUROPE].forEach((e, i) => { e.m = 1 << i; });
+// Each exhibit gets one bit in the stamps number. 30 bits max (0-29) before this needs a new format.
+[...EX_COTTON, ...EX_FORDS, ...EX_GALV, ...EX_EUROPE, ...EX_REVIEW].forEach((e, i) => { e.m = 1 << i; });
 let G = null, EX = EX_COTTON, SPOTS = SPOTS_COTTON, BLOCKS = BLOCKS_COTTON, RX = 18, RZ = 14, WALL_H = 6;
 let SPAWN = { x:0, z:11, ry:Math.PI }, ALL = 0, REFLECT_Q = REFLECT_COTTON;
 function parseRefl(v){
@@ -1353,6 +1495,215 @@ Object.assign(ART, {
   }
 });
 
+/* ---------- Test review: Texas Through Time ---------- */
+const RV_ZONES = [
+  { z0:26, z1:42, wall:0x4f6b45, floor:"#b9b07a", title:"Natural Texas and Its People" },
+  { z0:10, z1:26, wall:0x9a5236, floor:"#d6b787", title:"Spanish Texas, 1519–1821" },
+  { z0:-6, z1:10, wall:0x2f5d46, floor:"#cbbd9b", title:"Mexican Texas, 1821–1835" },
+  { z0:-22, z1:-6, wall:0x6e5a3e, floor:"#c9bda2", title:"The Texas Revolution, 1835–1836" },
+  { z0:-42, z1:-22, wall:0x22385e, floor:"#bcc4cb", title:"Republic and Statehood, 1836–1848" }
+];
+const RV_YEARS = [[26, "1519", "Pineda maps the coast"], [22.5, "1690", "First East Texas mission"], [12.5, "1718", "San Antonio founded"], [10, "1821", "Mexico wins independence"],
+  [7.5, "1826", "Fredonian Rebellion"], [5, "1829", "Mier y Terán Report"], [-1.5, "1830", "Law of April 6"], [-4, "1832", "Anahuac Disturbances"],
+  [-7, "Oct. 1835", "Battle of Gonzales"], [-18, "Mar. 1836", "Alamo falls · Declaration signed"], [-20.5, "Apr. 1836", "San Jacinto"],
+  [-25, "1839", "Cherokee War"], [-29, "1845", "Texas becomes the 28th state"], [-38, "1846–48", "U.S.-Mexican War"], [-40.5, "1848", "Treaty of Guadalupe Hidalgo"]];
+function texasFlagTex(){
+  return canvasTex(300, 200, (g, w, h) => {
+    g.fillStyle = "#f4efe2"; g.fillRect(0, 0, w, h/2); g.fillStyle = "#b22234"; g.fillRect(0, h/2, w, h/2);
+    g.fillStyle = "#24346b"; g.fillRect(0, 0, w/3, h);
+    starPath(g, w/6, h/2, 34, 14); g.fillStyle = "#f4efe2"; g.fill();
+  });
+}
+function usFlag28Tex(){
+  return canvasTex(300, 190, (g, w, h) => {
+    for (let i = 0; i < 13; i++){ g.fillStyle = i % 2 ? "#f4efe2" : "#b22234"; g.fillRect(0, i*h/13, w, h/13 + 1); }
+    g.fillStyle = "#24346b"; g.fillRect(0, 0, w*0.42, h*7/13);
+    g.fillStyle = "#f4efe2"; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++){ g.beginPath(); g.arc(12 + c*16.5, 14 + r*22, 3.6, 0, 7); g.fill(); }
+  });
+}
+function mexicoFlagTex(){
+  return canvasTex(300, 200, (g, w, h) => {
+    g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, w/3, h); g.fillStyle = "#f4efe2"; g.fillRect(w/3, 0, w/3, h); g.fillStyle = "#b8202e"; g.fillRect(2*w/3, 0, w/3, h);
+    g.fillStyle = "#7a5a2a"; g.beginPath(); g.ellipse(w/2, h/2, 26, 32, 0, 0, 7); g.fill();
+    g.strokeStyle = "#2f6b3a"; g.lineWidth = 4; g.beginPath(); g.arc(w/2, h/2 + 10, 34, 0.3, Math.PI - 0.3); g.stroke();
+  });
+}
+function comeTakeTex(){
+  return canvasTex(300, 200, (g, w, h) => {
+    g.fillStyle = "#f4efe2"; g.fillRect(0, 0, w, h);
+    starPath(g, w/2, 42, 22, 9); g.fillStyle = "#1d1a16"; g.fill();
+    g.fillRect(90, 92, 110, 22); g.beginPath(); g.arc(112, 122, 16, 0, 7); g.fill(); g.fillRect(196, 96, 14, 14);
+    g.font = "bold 30px " + SANS; g.textAlign = "center"; g.fillText("COME AND TAKE IT", w/2, 178);
+  });
+}
+function starPath(g, cx, cy, R, r){
+  g.beginPath();
+  for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r : R; i ? g.lineTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr) : g.moveTo(cx + Math.cos(a)*rr, cy + Math.sin(a)*rr); }
+  g.closePath();
+}
+function flagPole(x, z, tex, h){
+  h = h || 5;
+  mesh(cyl(0.06, 0.08, h, 8), mat(0xd8d2c4), x, h/2, z);
+  mesh(new THREE.SphereGeometry(0.12, 8, 6), brassM, x, h + 0.05, z);
+  mesh(cyl(0.3, 0.36, 0.2, 10), mat(0x3a332a), x, 0.1, z);
+  const f = mesh(new THREE.PlaneGeometry(1.8, 1.2), new THREE.MeshLambertMaterial({ map:tex, side:THREE.DoubleSide }), x + 0.95, h - 0.75, z);
+  return f;
+}
+function buildReview(){
+  // Floor: zone colors plus a timeline running down the middle
+  const W = 1024, H = 4096;
+  const ft = canvasTex(W, H, (g) => {
+    const py = (z) => (z + RZ)/(2*RZ)*H, pxx = (x) => (x + RX)/(2*RX)*W;
+    RV_ZONES.forEach(zn => { g.fillStyle = zn.floor; g.fillRect(0, py(zn.z0), W, py(zn.z1) - py(zn.z0)); });
+    for (let i = 0; i < 900; i++){ g.fillStyle = "rgba(0,0,0,.04)"; g.fillRect((i*137) % W, (i*911) % H, 6, 6); }
+    RV_ZONES.forEach(zn => { g.fillStyle = "rgba(29,26,22,.55)"; g.fillRect(0, py(zn.z1) - 6, W, 6); });
+    // Timeline band
+    g.fillStyle = "#3a2a1c"; g.fillRect(pxx(-0.45), py(-RZ), pxx(0.45) - pxx(-0.45), H);
+    RV_YEARS.forEach(([z, yr, lbl]) => {
+      const y = py(z), x = pxx(0);
+      g.fillStyle = "#e2c477"; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill();
+      g.strokeStyle = "#1d1a16"; g.lineWidth = 4; g.stroke();
+      g.textAlign = "left"; g.lineWidth = 8; g.strokeStyle = "rgba(255,255,255,.8)";
+      g.font = "bold 56px " + SANS; g.strokeText(yr, x + 40, y + 6); g.fillStyle = "#1d1a16"; g.fillText(yr, x + 40, y + 6);
+      g.font = "34px " + SANS; g.strokeText(lbl, x + 40, y + 48); g.fillStyle = "#3a332a"; g.fillText(lbl, x + 40, y + 48);
+    });
+    // Captions for the two homes
+    g.textAlign = "center"; g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS;
+    g.fillText("SEDENTARY", pxx(-3.6), py(33.6)); g.fillText("NOMADIC", pxx(3.6), py(33.6));
+    g.font = "32px " + SANS; g.fillText("Caddo grass house", pxx(-3.6), py(34.4)); g.fillText("Plains tipi", pxx(3.6), py(34.4));
+    // Disputed border sketch
+    const bx = pxx(-6.5), by = py(-36);
+    g.strokeStyle = "#2f6b8a"; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(bx - 120, by - 150); g.bezierCurveTo(bx - 40, by - 60, bx - 80, by + 40, bx + 40, by + 160); g.stroke();
+    g.beginPath(); g.moveTo(bx - 40, by - 190); g.bezierCurveTo(bx + 60, by - 120, bx + 40, by - 40, bx + 150, by + 10); g.stroke();
+    g.fillStyle = "rgba(142,31,35,.25)"; g.beginPath(); g.moveTo(bx - 120, by - 150); g.bezierCurveTo(bx - 40, by - 60, bx - 80, by + 40, bx + 40, by + 160); g.lineTo(bx + 150, by + 10); g.bezierCurveTo(bx + 40, by - 40, bx + 60, by - 120, bx - 40, by - 190); g.closePath(); g.fill();
+    g.fillStyle = "#1d1a16"; g.font = "bold 30px " + SANS; g.fillText("Rio Grande", bx - 150, by + 200); g.fillText("Nueces River", bx + 170, by - 150);
+    g.fillStyle = "#8e1f23"; g.fillText("Disputed land", bx + 10, by + 10);
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), new THREE.MeshBasicMaterial({ map:ft, color:0xdedede }));
+  floor.rotation.x = -Math.PI/2; BUILD.add(floor);
+  // Walls per zone, ceiling, banners
+  RV_ZONES.forEach((zn, i) => {
+    const len = zn.z1 - zn.z0, zc = (zn.z0 + zn.z1)/2, wm = mat(zn.wall);
+    [-1, 1].forEach(s => {
+      const w = mesh(new THREE.PlaneGeometry(len, WALL_H), wm, RX*s, WALL_H/2, zc); w.rotation.y = -Math.PI/2*s;
+      mesh(box(0.08, 0.9, len), mat(0xe9dfc6), (RX - 0.04)*s, 0.45, zc);
+      mesh(box(0.12, 0.1, len), mat(0xc9a24a), (RX - 0.06)*s, 0.95, zc);
+    });
+    const bt = canvasTex(1024, 160, (g, w, h) => {
+      g.fillStyle = "#1d1a16"; g.fillRect(0, 0, w, h); g.strokeStyle = "#c9a24a"; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = "#e2c477"; g.font = "bold 30px " + SANS; g.textAlign = "center"; g.fillText("ZONE " + (i + 1), w/2, 52);
+      g.fillStyle = "#f3ead6"; g.font = "60px " + SERIF; g.fillText(zn.title, w/2, 122);
+    });
+    const bz = i === 0 ? 34.5 : zn.z1 - 0.5;
+    mesh(new THREE.PlaneGeometry(8, 1.25), new THREE.MeshBasicMaterial({ map:bt }), 0, 5.6, bz);
+    [-4, 4].forEach(x => mesh(cyl(0.02, 0.02, 0.8, 4), mat(0x2b2b2b), x*0.95, 6.6, bz));
+  });
+  [[0, RZ, Math.PI], [0, -RZ, 0]].forEach(([x, z, ry]) => { const w = mesh(new THREE.PlaneGeometry(RX*2, WALL_H), mat(0x1d1a16), x, WALL_H/2, z); w.rotation.y = ry; });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), mat(0x15130f)); ceil.rotation.x = Math.PI/2; ceil.position.y = WALL_H; BUILD.add(ceil);
+  const lightM = new THREE.MeshBasicMaterial({ color:0xfff3d6 });
+  for (let z = -38; z <= 38; z += 8) [-5, 5].forEach(x => mesh(box(3, 0.06, 1.2), lightM, x, WALL_H - 0.04, z));
+  // Intro panel on the back wall
+  const intro = canvasTex(1024, 640, (g, w, h) => {
+    g.fillStyle = "#1d1a16"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#e2c477"; g.font = "30px " + SANS; g.fillText("TEST REVIEW GALLERY WALK", 40, 70);
+    g.fillStyle = "#f3ead6"; g.font = "90px " + SERIF; g.fillText("Texas Through Time", 40, 180);
+    g.fillStyle = "#c9a24a"; g.fillRect(40, 215, 200, 4);
+    g.fillStyle = "#e9dfc6"; g.font = "34px " + SANS;
+    let y = 290; ["Walk north through five zones, from 1519 to 1848.", "Read all 10 boards and earn 10 stamps.", "Then answer the final question.", "Walk up to a classmate and press F to high five."].forEach(s => { g.fillText(s, 40, y); y += 62; });
+  });
+  const ip = mesh(new THREE.PlaneGeometry(6.4, 4), new THREE.MeshBasicMaterial({ map:intro }), 0, 3, RZ - 0.06); ip.rotation.y = Math.PI;
+
+  // Zone 1: Caddo grass house vs. Plains tipi
+  const straw = mat(0xc9a85a), hide = mat(0xd9c19a), pole = mat(0x5a4632);
+  mesh(new THREE.SphereGeometry(1.7, 14, 8, 0, Math.PI*2, 0, Math.PI/2), straw, -3.6, 0, 31);
+  mesh(cyl(0.03, 0.14, 0.9, 6), straw, -3.6, 2.1, 31);
+  const door = mesh(box(0.7, 0.9, 0.1), mat(0x2b2420), -3.6, 0.45, 32.65);
+  mesh(new THREE.ConeGeometry(1.4, 3.4, 10), hide, 3.6, 1.7, 31);
+  [0, 2.1, 4.2].forEach(a => { const p = mesh(cyl(0.035, 0.035, 1.2, 5), pole, 3.6 + Math.cos(a)*0.12, 3.6, 31 + Math.sin(a)*0.12); p.rotation.set(Math.sin(a)*0.2, 0, Math.cos(a)*0.2); });
+  mesh(box(0.6, 1.1, 0.06), mat(0x6e4a2c), 3.6, 0.55, 32.2);
+  // Zone 2: a mission front with bell tower
+  const adobe = mat(0xe3cfa5), dark = mat(0x2b2420);
+  mesh(box(6, 4.4, 0.6), adobe, 0, 2.2, 18);
+  mesh(box(1.4, 2.6, 0.08), dark, 0, 1.3, 18.32); mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 16, 1, false, -Math.PI/2, Math.PI), dark, 0, 2.6, 18.32).rotation.x = -Math.PI/2;
+  mesh(box(1.6, 2.2, 1.6), adobe, 2.0, 5.5, 18);
+  mesh(box(0.7, 1.0, 0.1), dark, 2.0, 5.6, 18.82);
+  mesh(cyl(0.22, 0.32, 0.5, 10), mat(0x8a6c35), 2.0, 5.5, 18.6);
+  mesh(box(0.1, 0.9, 0.1), dark, 2.0, 7.0, 18); mesh(box(0.5, 0.1, 0.1), dark, 2.0, 7.2, 18);
+  mesh(box(6.2, 0.2, 0.7), mat(0xcdb78c), 0, 4.45, 18);
+  // Zone 3: empresario land office and the Mexican flag
+  mesh(box(2.2, 0.12, 1.1), mat(0x5a3d26), -3.2, 1.0, 2);
+  [-1, 1].forEach(s => [-1, 1].forEach(t => mesh(box(0.1, 1.0, 0.1), mat(0x3d2817), -3.2 + s*0.95, 0.5, 2 + t*0.45)));
+  const deed = canvasTex(256, 160, (g, w, h) => {
+    g.fillStyle = "#efe4c8"; g.fillRect(0, 0, w, h); g.strokeStyle = "#8a6c35"; g.lineWidth = 2;
+    for (let i = 1; i < 6; i++){ g.beginPath(); g.moveTo(i*w/6, 10); g.lineTo(i*w/6, h - 10); g.stroke(); g.beginPath(); g.moveTo(10, i*h/6); g.lineTo(w - 10, i*h/6); g.stroke(); }
+    g.fillStyle = "#1d1a16"; g.font = "bold 20px " + SERIF; g.fillText("Austin's Colony", 12, 26);
+  });
+  const dm = mesh(new THREE.PlaneGeometry(1.4, 0.88), new THREE.MeshBasicMaterial({ map:deed }), -3.2, 1.07, 2); dm.rotation.x = -Math.PI/2;
+  mesh(cyl(0.05, 0.05, 0.12, 8), dark, -2.5, 1.12, 1.7);
+  flagPole(3.0, 2, mexicoFlagTex());
+  // Zone 4: the Alamo chapel front and the Gonzales cannon
+  const sh = new THREE.Shape();
+  sh.moveTo(-3.6, 0); sh.lineTo(3.6, 0); sh.lineTo(3.6, 4.5); sh.lineTo(1.9, 4.5);
+  sh.quadraticCurveTo(1.5, 4.55, 1.35, 5.0); sh.quadraticCurveTo(1.1, 5.55, 0.5, 5.6); sh.lineTo(-0.5, 5.6);
+  sh.quadraticCurveTo(-1.1, 5.55, -1.35, 5.0); sh.quadraticCurveTo(-1.5, 4.55, -1.9, 4.5); sh.lineTo(-3.6, 4.5); sh.lineTo(-3.6, 0);
+  const fg = new THREE.ExtrudeGeometry(sh, { depth:0.8, bevelEnabled:false });
+  const alamo = new THREE.Mesh(fg, mat(0xd8c9a6)); alamo.position.set(0, 0, -14.4); BUILD.add(alamo);
+  mesh(box(1.5, 2.6, 0.06), dark, 0, 1.3, -13.57); mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.06, 16, 1, false, -Math.PI/2, Math.PI), dark, 0, 2.6, -13.57).rotation.x = -Math.PI/2;
+  [-1.2, 1.2, -2.6, 2.6].forEach(x => mesh(box(0.3, 3.4, 0.2), mat(0xcbbb94), x, 1.7, -13.55));
+  [-1.9, 1.9].forEach(x => mesh(box(0.55, 0.9, 0.06), dark, x, 3.8, -13.57));
+  mesh(box(7.4, 0.2, 0.3), mat(0xcbbb94), 0, 3.4, -13.5);
+  const can = new THREE.Group(); can.position.set(5.0, 0, -10.5); can.rotation.y = 0.6; BUILD.add(can);
+  const barrel = mesh(cyl(0.16, 0.22, 1.6, 10), mat(0x6b5a3a), 0, 0.75, 0, can); barrel.rotation.x = Math.PI/2 - 0.15;
+  [-0.32, 0.32].forEach(x => { const wh = mesh(cyl(0.45, 0.45, 0.08, 12), mat(0x4a3220), x, 0.45, -0.1, can); wh.rotation.z = Math.PI/2; });
+  flagPole(6.2, -11.6, comeTakeTex(), 3.6);
+  // Zone 5: the Lone Star flag and the 28-star U.S. flag
+  flagPole(-1.6, -31, texasFlagTex(), 5.2); flagPole(1.4, -31, usFlag28Tex(), 5.2);
+  buildExhibits();
+}
+Object.assign(ART, {
+  regions(g, x, y, w, h){
+    [["Coastal Plains", "#7fb3c9", "Houston · most people"], ["Great Plains", "#d6c27a", "Amarillo · ranching, wheat"], ["North Central Plains", "#9cc48a", "Wichita Falls · prairies"], ["Mountains & Basins", "#c99a7a", "El Paso · least rain"]].forEach((r, i) => {
+      const bx = x + (i % 2)*(w/2), by = y + Math.floor(i/2)*230;
+      g.fillStyle = r[1]; g.fillRect(bx, by, w/2 - 20, 200);
+      g.fillStyle = "#1d1a16"; g.font = "bold 44px " + SANS; g.fillText(r[0], bx + 24, by + 80); g.font = "34px " + SANS; g.fillText(r[2], bx + 24, by + 140);
+    });
+  },
+  natives(g, x, y, w, h){
+    [["NOMADIC", "Karankawa · Atakapa (Gulf)", "Comanche · Apache · Kiowa (Plains)"], ["SEDENTARY", "Caddo (East Texas farms)", "Jumano (Rio Grande, adobe)"]].forEach((c, i) => {
+      const bx = x + i*(w/2);
+      g.fillStyle = i ? "#2f6b3a" : "#8e1f23"; g.font = "bold 56px " + SANS; g.fillText(c[0], bx, y + 70);
+      g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; wrap(g, c[1], bx, y + 160, w/2 - 40, 42); wrap(g, c[2], bx, y + 290, w/2 - 40, 42);
+    });
+  },
+  explorers(g, x, y, w, h){ timeline(g, x + 20, y + 120, w - 40, [["1519", "Pineda maps|the coast"], ["1528", "Cabeza de Vaca|shipwrecked"], ["1540–42", "Coronado seeks|Cíbola"]]); },
+  missions(g, x, y, w, h){
+    ["Missions", "Presidios", "Ranchos & villas"].forEach((t, i) => { const bx = x + i*(w/3); g.fillStyle = "#efe4c8"; g.fillRect(bx, y, w/3 - 20, 120); g.strokeStyle = "#8a6c35"; g.lineWidth = 3; g.strokeRect(bx, y, w/3 - 20, 120); g.fillStyle = "#1d1a16"; g.font = "bold 40px " + SANS; g.textAlign = "center"; g.fillText(t, bx + (w/3 - 20)/2, y + 75); g.textAlign = "left"; });
+    timeline(g, x + 20, y + 230, w - 40, [["1690", "First East|Texas mission"], ["1718", "San Antonio|founded"], ["1821", "Spanish rule|ends"]]);
+  },
+  empres(g, x, y, w, h){
+    g.fillStyle = "#1d1a16"; g.font = "bold 90px " + SERIF; g.fillText("The Old 300", x, y + 100);
+    g.font = "38px " + SANS; ["Stephen F. Austin, \"Father of Texas\"", "Settlers as a buffer for Mexico", "1826: Fredonian Rebellion"].forEach((s, i) => { g.fillStyle = "#8e1f23"; g.beginPath(); g.arc(x + 14, y + 190 + i*80, 11, 0, 7); g.fill(); g.fillStyle = "#1d1a16"; g.fillText(s, x + 44, y + 203 + i*80); });
+  },
+  tension(g, x, y, w, h){ timeline(g, x + 20, y + 120, w - 40, [["1829", "Mier y Terán|Report"], ["1830", "Law of|April 6"], ["1832", "Anahuac &|Turtle Bayou"], ["1834", "Austin|jailed"]]); },
+  battles(g, x, y, w, h){ timeline(g, x + 20, y + 120, w - 40, [["Oct. 1835", "Gonzales:|first battle"], ["Mar. 1836", "Alamo, Declaration,|Goliad"], ["Apr. 1836", "San Jacinto:|Texas wins"]]); },
+  travis(g, x, y, w, h){
+    g.fillStyle = "#e3d3a8"; g.fillRect(x, y, w, 300); g.strokeStyle = "#8a6c35"; g.lineWidth = 5; g.strokeRect(x + 10, y + 10, w - 20, 280);
+    g.fillStyle = "#1d1a16"; g.font = "italic 46px " + SERIF; g.textAlign = "center";
+    g.fillText("\"I shall never surrender or retreat ...", x + w/2, y + 110); g.fillText("come to our aid with all dispatch.\"", x + w/2, y + 170);
+    g.font = "bold 64px " + SERIF; g.fillStyle = "#8e1f23"; g.fillText("Victory or Death", x + w/2, y + 260);
+    g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; g.fillText("William B. Travis, the Alamo, February 24, 1836", x + w/2, y + 380); g.textAlign = "left";
+  },
+  republic(g, x, y, w, h){
+    [["Sam Houston", ["Peace, Cherokee treaty", "Cut spending, lower debt", "Favored annexation"]], ["Mirabeau B. Lamar", ["Removal, Cherokee War", "Paper money, debt soared", "Opposed annexation"]]].forEach((c, i) => {
+      const bx = x + i*(w/2);
+      g.fillStyle = i ? "#8e1f23" : "#24346b"; g.font = "bold 50px " + SERIF; g.fillText(c[0], bx, y + 60);
+      g.fillStyle = "#1d1a16"; g.font = "34px " + SANS; c[1].forEach((s, k) => g.fillText(s, bx, y + 150 + k*70));
+    });
+  },
+  annex(g, x, y, w, h){ timeline(g, x + 20, y + 120, w - 40, [["1844", "Treaty fails|in Senate"], ["1845", "28th state"], ["1846", "U.S.-Mexican|War begins"], ["1848", "Guadalupe|Hidalgo"]]); }
+});
+
 /* ---------- Galveston, 1900 ---------- */
 function gableGeo(w, h, len){
   const k = "gable" + w + "," + h + "," + len; if (GEOS[k]) return GEOS[k];
@@ -1883,6 +2234,7 @@ function animateAvatar(a, moving, dt){
     const e = a.emote, t = (performance.now() - e.t0)/1000;
     if (t > e.dur || (moving && e.mine)) endEmote(a);
     else {
+      if (e.face != null){ let d = e.face - a.root.rotation.y; while (d > Math.PI) d -= Math.PI*2; while (d < -Math.PI) d += Math.PI*2; a.body.rotation.y = d; }
       EMOTE_ANIM[e.type](a, t);
       const sc = Math.min(1, t*6) * (t > e.dur - 0.25 ? Math.max(0, (e.dur - t)/0.25) : 1) * 0.75;
       a.bubble.scale.set(sc, sc, 1);
@@ -1897,7 +2249,8 @@ const EMOTES = {
   thumbs: { key:3, icon:"👍", label:"Thumbs up",   dur:2.0 },
   hand:   { key:4, icon:"✋", label:"Raise hand",  dur:5.0 },
   dance:  { key:5, icon:"🎶", label:"Dance",       dur:4.0 },
-  wow:    { key:6, icon:"😮", label:"Wow",         dur:1.8 }
+  wow:    { key:6, icon:"😮", label:"Wow",         dur:1.8 },
+  hi5:    { icon:"🙌", label:"High five", dur:1.4, hidden:true }
 };
 const EMOTE_BY_KEY = {}; Object.keys(EMOTES).forEach(k => EMOTE_BY_KEY[EMOTES[k].key] = k);
 const EMOTE_MAT = {};
@@ -1923,19 +2276,58 @@ const EMOTE_ANIM = {
     a.parts.armR.rotation.z = 1.3 + Math.sin(t*12)*0.8; a.parts.armL.rotation.z = -(1.3 + Math.cos(t*12)*0.8);
     a.parts.legL.rotation.x = Math.sin(t*12)*0.3; a.parts.legR.rotation.x = -Math.sin(t*12)*0.3;
   },
+  hi5(a, t){
+    const up = Math.min(1, t/0.25), hit = t > 0.3 && t < 0.55 ? Math.sin((t - 0.3)/0.25*Math.PI) : 0;
+    a.parts.armR.rotation.x = -2.5*up; a.parts.armR.rotation.z = -0.3*up;
+    a.parts.armL.rotation.x = 0.2; a.body.rotation.x = -0.12*hit; a.body.position.y = 0.06*hit;
+  },
   wow(a, t){ a.body.position.y = t < 1.2 ? Math.abs(Math.sin(t*Math.PI*2.5))*0.45 : 0; a.parts.armR.rotation.x = a.parts.armL.rotation.x = 0; a.parts.armR.rotation.z = 2.3; a.parts.armL.rotation.z = -2.3; }
 };
-function startEmote(a, type, mine){
+function startEmote(a, type, mine, face){
   if (!a || !EMOTES[type]) return;
   endEmote(a);
-  a.emote = { type, t0:performance.now(), dur:EMOTES[type].dur, mine:!!mine };
+  a.emote = { type, t0:performance.now(), dur:EMOTES[type].dur, mine:!!mine, face:(face == null ? null : face) };
   a.bubble = new THREE.Sprite(emoteMat(type));
   a.bubble.position.y = a.label ? 3.2 : 2.85; a.bubble.renderOrder = 11; a.bubble.scale.set(0.01, 0.01, 1);
   a.root.add(a.bubble);
 }
 function endEmote(a){
   if (a.bubble){ a.root.remove(a.bubble); a.bubble = null; }
-  a.emote = null;
+  a.emote = null; a.body.rotation.x = 0;
+}
+function yawTo(x0, z0, x1, z1){ return Math.atan2(x1 - x0, z1 - z0); }
+function nearestPerson(){
+  let best = null, bd = 1.8;
+  S.others.forEach((o, id) => {
+    if (!o.a || !o.a.root.visible) return;
+    const d = Math.hypot(o.x - S.x, o.z - S.z);
+    if (d < bd && Math.abs(floorY(o.x, o.z) - floorY(S.x, S.z)) < 0.5){ bd = d; best = { id, o }; }
+  });
+  return best;
+}
+function triggerHi5(){
+  if (!S.inGame || S.modalOpen || !S.me) return;
+  if (S.frozen && S.role === "student"){ toast("High fives are paused while the room is frozen."); return; }
+  const p = nearestPerson(); if (!p) return;
+  const now = performance.now(); if (now - (S.lastEmote || 0) < 1200) return;
+  S.lastEmote = now; S.emoteSeq = (S.emoteSeq || 0) + 1; S.emoteStr = "hi5>" + p.id + ":" + S.emoteSeq;
+  S.ry = yawTo(S.x, S.z, p.o.x, p.o.z);
+  startEmote(S.me, "hi5", false);
+  startEmote(p.o.a, "hi5", false, yawTo(p.o.x, p.o.z, S.x, S.z));
+  NET.dirty = true; NET.lastSend = -1e9;
+}
+function playRemoteEmote(o, str){
+  const head = String(str).split(":")[0];
+  if (head.indexOf("hi5>") !== 0){ startEmote(o.a, head, false); return; }
+  const tid = head.slice(4);
+  let tx = null, tz = null, ta = null, mine = false;
+  if (tid === S.id){ tx = S.x; tz = S.z; ta = S.me; mine = true; }
+  else { const t = S.others.get(tid); if (t){ tx = t.x; tz = t.z; ta = t.a; } }
+  if (tx == null){ startEmote(o.a, "hi5", false); return; }
+  startEmote(o.a, "hi5", false, yawTo(o.x, o.z, tx, tz));
+  if (!ta) return;
+  if (mine){ S.ry = yawTo(S.x, S.z, o.x, o.z); startEmote(S.me, "hi5", false); toast(o.name + " high-fived you!"); }
+  else startEmote(ta, "hi5", false, yawTo(tx, tz, o.x, o.z));
 }
 function triggerEmote(type){
   if (!S.inGame || S.modalOpen || !S.me) return;
@@ -1946,7 +2338,7 @@ function triggerEmote(type){
   NET.dirty = true; NET.lastSend = -1e9;
 }
 function renderEmoteBar(){
-  $("emotes").innerHTML = Object.keys(EMOTES).map(k => {
+  $("emotes").innerHTML = Object.keys(EMOTES).filter(k => !EMOTES[k].hidden).map(k => {
     const e = EMOTES[k], off = S.frozen && S.role === "student" && k !== "hand";
     return '<button data-e="' + k + '" title="' + e.label + ' (' + e.key + ')" class="' + (off ? "off" : "") + '">' + e.icon + "<span>" + e.key + "</span></button>";
   }).join("");
@@ -2068,7 +2460,7 @@ function applyRow(r, t){
   }
   o.tx = r.x; o.tz = r.z; o.try = r.ry; o.stamps = r.stamps || 0; o.teacher = !!r.is_teacher;
   if (r.reflection !== undefined) o.reflection = parseRefl(r.reflection);
-  if (r.emote && r.emote !== o.emoteStr){ o.emoteStr = r.emote; startEmote(o.a, r.emote.split(":")[0], false); }
+  if (r.emote && r.emote !== o.emoteStr){ o.emoteStr = r.emote; playRemoteEmote(o, r.emote); }
   o.ts = t; o.heard = performance.now();
   if (isNew || S.role === "teacher") refreshHost();
 }
@@ -2249,8 +2641,13 @@ function checkNear(t){
   });
   S.near = SHELTER ? null : best;
   const pr = $("prompt");
-  if (S.near && !S.modalOpen && !(S.frozen && S.role === "student")){
-    pr.innerHTML = "<kbd>E</kbd>Explore: " + best.title;
+  const busy = S.modalOpen || (S.frozen && S.role === "student");
+  const person = (!S.near && !busy) ? nearestPerson() : null;
+  if (S.near && !busy){
+    pr.innerHTML = "<kbd>E</kbd>Explore: " + esc(best.title);
+    pr.classList.remove("hidden");
+  } else if (person){
+    pr.innerHTML = "<kbd>F</kbd>High five " + esc(person.o.name);
     pr.classList.remove("hidden");
   } else pr.classList.add("hidden");
 }
@@ -2262,6 +2659,7 @@ window.addEventListener("keydown", (e) => {
   keys[e.code] = true;
   if (e.code === "KeyE" && S.inGame && S.near && !S.modalOpen && !(S.frozen && S.role === "student")) openExhibit(S.near);
   if (e.code === "Escape" && S.modalOpen) closeModal();
+  if (e.code === "KeyF" && S.inGame) triggerHi5();
   const dm = /^(Digit|Numpad)([1-6])$/.exec(e.code);
   if (dm && S.inGame) triggerEmote(EMOTE_BY_KEY[dm[2]]);
   if (S.inGame && e.code.indexOf("Arrow") === 0) e.preventDefault();
@@ -2482,7 +2880,7 @@ $("j-go").onclick = async () => {
     S.mode = "demo"; setGallery(new URLSearchParams(location.search).get("gallery") || "cotton");
   } finally { $("j-go").disabled = false; $("j-go").textContent = "Make my character"; }
   S.role = "student"; S.code = code; S.name = name;
-  S.x = SPAWN.x; S.z = SPAWN.z; S.ry = SPAWN.ry;
+  S.x = SPAWN.x + (Math.random() - 0.5)*4; S.z = SPAWN.z + (Math.random() - 0.5)*1.5; S.ry = SPAWN.ry; resolveCollisions(S);
   show(null); showCreator();
 };
 $("t-go").onclick = async () => {

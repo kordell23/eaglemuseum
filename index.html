@@ -2431,16 +2431,48 @@ const NET = {
     } finally { clearTimeout(to); }
   },
   rowForMe(){
-    return { x:+S.x.toFixed(2), z:+S.z.toFixed(2), ry:+S.ry.toFixed(2), stamps:S.stamps, emote:S.emoteStr || null, game:dgStr() };
-  }
+    return stripMissing({ x:+S.x.toFixed(2), z:+S.z.toFixed(2), ry:+S.ry.toFixed(2), stamps:S.stamps, emote:S.emoteStr || null, game:dgStr() });
+  },
+  missing:new Set()
 };
+// Preview mode (practice students) is only for testing. On the real site, show the real problem instead.
+const PREVIEW_OK = !/\.vercel\.app$/i.test(location.hostname) || /[?&]preview/.test(location.search);
+// If the database is missing a newer column, keep working without it and tell the teacher.
+function missingCol(e){
+  const m = /'(\w+)' column/.exec((e && e.message) || "") || /column (?:\w+\.)?(\w+) does not exist/.exec((e && e.message) || "");
+  return m ? m[1] : null;
+}
+function noteMissing(e){
+  const c = missingCol(e);
+  if (!c || NET.missing.has(c)) return false;
+  NET.missing.add(c);
+  if (S.role === "teacher") toast("Your database needs the newest museum-setup.sql (it's missing \"" + c + "\"). Run it in Supabase, then refresh.", 7000);
+  return true;
+}
+function stripMissing(o){ NET.missing.forEach(c => { delete o[c]; }); return o; }
+function cols(list){ return list.split(",").filter(c => !NET.missing.has(c)).join(","); }
+async function apiRetry(method, path, bodyFn, prefer){
+  for (let i = 0; i < 5; i++){
+    try{ return await NET.api(method, typeof path === "function" ? path() : path, bodyFn ? stripMissing(bodyFn()) : undefined, prefer); }
+    catch(e){ if (!noteMissing(e)) throw e; }
+  }
+  throw new Error("Too many missing database columns");
+}
+function explainErr(e){
+  const st = e && e.status, msg = (e && e.message) || "";
+  if (!st) return "Can't reach the museum database. The school network may be blocking supabase.co, or the Supabase project is paused (log in at supabase.com to wake it up).";
+  if (st === 404) return "The museum's database tables are missing. Run museum-setup.sql in Supabase.";
+  if (st === 401 || st === 403) return "The database refused the museum's key.";
+  if (/column/.test(msg)) return "The database needs the newest museum-setup.sql. Run it in Supabase.";
+  return "Database error " + st + ". Try again in a moment.";
+}
 async function netCreateRoom(code, gallery){
-  await NET.api("POST", "museum_rooms", { code, gallery, frozen:false, gather_seq:0, gx:0, gz:0, gry:0, ended:false }, "resolution=merge-duplicates,return=minimal");
+  await apiRetry("POST", "museum_rooms", () => ({ code, gallery, frozen:false, gather_seq:0, gx:0, gz:0, gry:0, ended:false }), "resolution=merge-duplicates,return=minimal");
   // Tidy up old visitors (older than two days)
   NET.api("DELETE", "museum_players?updated_at=lt." + encodeURIComponent(new Date(Date.now() - 2*864e5).toISOString())).catch(() => {});
 }
 async function netFindRoom(code){
-  const r = await NET.api("GET", "museum_rooms?code=eq." + code + "&select=code,ended,gallery");
+  const r = await apiRetry("GET", () => "museum_rooms?code=eq." + code + "&select=" + cols("code,ended,gallery"));
   return r && r[0] && !r[0].ended ? r[0] : null;
 }
 async function netJoin(){
@@ -2457,7 +2489,7 @@ async function netJoin(){
     } catch(e){ /* fall through to a fresh join */ }
   }
   S.id = uid();
-  await NET.api("POST", "museum_players", Object.assign({ id:S.id, room:S.code, name:S.name, look:S.look, is_teacher:S.role === "teacher", kicked:false }, NET.rowForMe()), "return=minimal");
+  await apiRetry("POST", "museum_players", () => Object.assign({ id:S.id, room:S.code, name:S.name, look:S.look, is_teacher:S.role === "teacher", kicked:false }, NET.rowForMe()), "return=minimal");
   store.set("museum:" + S.code, { id:S.id });
 }
 function netTick(now){
@@ -2466,13 +2498,13 @@ function netTick(now){
   if (!NET.busySend && ((NET.dirty && now - NET.lastSend > CFG.sendEvery) || now - NET.lastBeat > CFG.heartbeat)){
     NET.busySend = true; NET.lastSend = now; NET.lastBeat = now; NET.dirty = false;
     NET.api("PATCH", "museum_players?id=eq." + S.id, NET.rowForMe(), "return=minimal")
-      .catch(() => {}).finally(() => { NET.busySend = false; });
+      .catch(e => { if (noteMissing(e)) NET.dirty = true; }).finally(() => { NET.busySend = false; });
   }
   // Pull everyone who changed since last time
   if (!NET.busyPoll && now - NET.lastPoll > CFG.pollEvery){
     NET.busyPoll = true; NET.lastPoll = now;
-    const cols = "id,name,look,x,z,ry,stamps,is_teacher,kicked,emote,game,updated_at" + (S.role === "teacher" ? ",reflection" : "");
-    let q = "museum_players?room=eq." + S.code + "&select=" + cols + "&order=updated_at.asc";
+    const sel = cols("id,name,look,x,z,ry,stamps,is_teacher,kicked,emote,game,updated_at" + (S.role === "teacher" ? ",reflection" : ""));
+    let q = "museum_players?room=eq." + S.code + "&select=" + sel + "&order=updated_at.asc";
     if (NET.since) q += "&updated_at=gt." + encodeURIComponent(new Date(NET.since - 2000).toISOString());
     NET.api("GET", q).then(rows => {
       (rows || []).forEach(r => {
@@ -2480,19 +2512,19 @@ function netTick(now){
         if (!NET.since || t > NET.since) NET.since = t;
         applyRow(r, t);
       });
-    }).catch(() => {}).finally(() => { NET.busyPoll = false; });
+    }).catch(e => noteMissing(e)).finally(() => { NET.busyPoll = false; });
   }
   // Teacher controls
   if (S.role === "student" && !NET.busyRoom && now - NET.lastRoom > CFG.roomEvery){
     NET.busyRoom = true; NET.lastRoom = now;
-    NET.api("GET", "museum_rooms?code=eq." + S.code + "&select=frozen,gather_seq,gx,gz,gry,ended,gallery,show")
+    NET.api("GET", "museum_rooms?code=eq." + S.code + "&select=" + cols("frozen,gather_seq,gx,gz,gry,ended,gallery,show"))
       .then(r => { if (r && r[0]) applyRoom(r[0]); })
-      .catch(() => {}).finally(() => { NET.busyRoom = false; });
+      .catch(e => noteMissing(e)).finally(() => { NET.busyRoom = false; });
   }
 }
 function netRoom(patch){
   if (S.mode !== "live") return Promise.resolve();
-  return NET.api("PATCH", "museum_rooms?code=eq." + S.code, patch, "return=minimal").catch(() => toast("Couldn't reach the server. Try again."));
+  return apiRetry("PATCH", "museum_rooms?code=eq." + S.code, () => Object.assign({}, patch), "return=minimal").catch(e => toast(explainErr(e), 5000));
 }
 
 /* ---------- Applying remote state ---------- */
@@ -3007,7 +3039,7 @@ $("j-go").onclick = async () => {
     if (!room){ err.textContent = "No tour with that code. Check the board."; return; }
     S.mode = "live"; setGallery(room.gallery || "cotton");
   } catch(e){
-    if (e.status && e.status !== 404){ err.textContent = "Couldn't reach the museum. Try again in a moment."; return; }
+    if (!PREVIEW_OK || (e.status && e.status !== 404)){ err.textContent = explainErr(e); return; }
     S.mode = "demo"; setGallery(new URLSearchParams(location.search).get("gallery") || "cotton");
   } finally { $("j-go").disabled = false; $("j-go").textContent = "Make my character"; }
   S.role = "student"; S.code = code; S.name = name;
@@ -3024,7 +3056,8 @@ $("t-go").onclick = async () => {
   const gal = $("t-gal").value; setGallery(gal);
   try{ await netCreateRoom(code, gal); S.mode = "live"; }
   catch(e){
-    if (e.status === 404 || (e.message || "").indexOf("museum_rooms") >= 0){ err.textContent = "Run the setup SQL in Supabase first (museum-setup.sql). Opening preview mode instead."; }
+    if (!PREVIEW_OK){ err.textContent = explainErr(e); $("t-go").disabled = false; $("t-go").textContent = "Start a new tour"; return; }
+    if (e.status) err.textContent = explainErr(e) + " Opening preview mode instead.";
     S.mode = "demo";
   } finally { $("t-go").disabled = false; $("t-go").textContent = "Start a new tour"; }
   S.role = "teacher"; S.code = code; S.name = name;
@@ -3038,6 +3071,7 @@ $("cr-go").onclick = async () => {
     if (S.mode === "live") await netJoin();
     else S.id = uid();
   } catch(e){
+    if (!PREVIEW_OK){ $("cr-err").textContent = explainErr(e); $("cr-go").disabled = false; $("cr-go").textContent = "Enter the museum"; return; }
     S.mode = "demo"; S.id = uid();
     toast("Couldn't connect, so you're in preview mode.");
   } finally { $("cr-go").disabled = false; $("cr-go").textContent = "Enter the museum"; }

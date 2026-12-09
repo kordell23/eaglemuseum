@@ -80,6 +80,8 @@ button.stamp:hover{border-color:var(--ink)}
 #caption{position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));background:rgba(20,18,16,.86);color:#f3ead6;border:1px solid rgba(201,162,74,.6);border-radius:8px;padding:12px 18px;font-size:17px;line-height:1.45;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #caption .when{color:var(--gold-2);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px;font-weight:700}
 #snd{position:absolute;right:16px;top:58px;pointer-events:auto;background:rgba(20,18,16,.78);color:var(--paper);border:1px solid rgba(201,162,74,.5);border-radius:6px;padding:6px 10px;font-size:13px}
+#throwBtn{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);pointer-events:auto;background:#d64545;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 22px;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.tchip{display:inline-block;min-width:22px;text-align:center;border-radius:4px;color:#fff;font-size:12px;font-weight:700;padding:2px 5px}
 #toast{position:fixed;left:50%;top:190px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:6px;z-index:40;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 
 /* Exhibit modal */
@@ -196,8 +198,9 @@ button.stamp:hover{border-color:var(--ink)}
   <button id="snd" class="hidden">Sound: on</button>
   <div id="prompt" class="hidden"></div>
   <div id="frozen" class="hidden">Frozen. Eyes on your teacher.</div>
+  <button id="throwBtn" class="hidden">Throw (Space)</button>
   <div id="emotes"></div>
-  <div id="help">WASD to walk · arrows to look · E to explore · F to high five · 1–6 for emotes</div>
+  <div id="help">WASD to walk · arrows to look · E to explore · F to high five · Space to throw (dodgeball) · 1–6 for emotes</div>
   <div id="preview" class="hidden">Preview mode · not connected</div>
 </div>
 
@@ -210,6 +213,10 @@ button.stamp:hover{border-color:var(--ink)}
     <div style="font-size:13px;color:var(--muted)" id="h-count">0 students</div>
   </div>
   <div style="padding:10px 16px 0"><label class="lbl" for="h-gal" style="margin:0 0 6px">Gallery (moves everyone)</label><select id="h-gal" class="inp" style="font-size:15px;padding:8px 10px"></select></div>
+  <div id="h-game" class="hidden" style="padding:10px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <button class="btn gold" id="h-round" style="grid-column:1/3">Start new round</button>
+    <button class="btn ghost small" id="h-endround" style="grid-column:1/3">End round</button>
+  </div>
   <div id="h-show" class="hidden" style="padding:10px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <button class="btn gold" id="h-storm" style="grid-column:1/3">Start the storm</button>
     <button class="btn ghost small" id="h-after">Skip to aftermath</button>
@@ -773,7 +780,14 @@ const GALLERIES = {
     attract:{ rx:3, rz:3, y:5.2, z0:36, look:[0, 1.6, 15] }, creator:{ at:[2.5, 35.5], cam:[2.5, 1.9, 39.2] },
     panelScale:0.8, panelY:2.9,
     botAnswer:"Annexation was the best choice because Texas needed protection from Mexico and relief from its debts. Someone who disagrees could say it caused the U.S.-Mexican War.",
-    build(){ buildReview(); } }
+    build(){ buildReview(); } },
+  dodge: { id:"dodge", name:"Review Dodgeball", where:"the Review Dodgeball gym", game:true,
+    EX:[], SPOTS:{}, BLOCKS:[{ x0:-18, x1:-14.3, z0:-15, z1:15 }], reflect:"",
+    RX:18, RZ:20, H:9, SPAWN:{ x:0, z:10, ry:Math.PI }, TSPAWN:{ x:-13.4, z:0, ry:Math.PI/2 },
+    fogNear:60, fogFar:140,
+    attract:{ rx:8, rz:6, y:7, z0:4, look:[0, 1, 0] }, creator:{ at:[2, 12], cam:[2, 1.9, 15.7] },
+    panelScale:1, panelY:3, botAnswer:"",
+    build(){ buildGym(); } }
 };
 // Each exhibit gets one bit in the stamps number. 30 bits max (0-29) before this needs a new format.
 [...EX_COTTON, ...EX_FORDS, ...EX_GALV, ...EX_EUROPE, ...EX_REVIEW].forEach((e, i) => { e.m = 1 << i; });
@@ -2275,7 +2289,7 @@ function animateAvatar(a, moving, dt){
       if (e.face != null){ let d = e.face - a.root.rotation.y; while (d > Math.PI) d -= Math.PI*2; while (d < -Math.PI) d += Math.PI*2; a.body.rotation.y = d; }
       EMOTE_ANIM[e.type](a, t);
       const sc = Math.min(1, t*6) * (t > e.dur - 0.25 ? Math.max(0, (e.dur - t)/0.25) : 1) * 0.75;
-      a.bubble.scale.set(sc, sc, 1);
+      if (a.bubble) a.bubble.scale.set(sc, sc, 1);
     }
   }
 }
@@ -2288,7 +2302,8 @@ const EMOTES = {
   hand:   { key:4, icon:"✋", label:"Raise hand",  dur:5.0 },
   dance:  { key:5, icon:"🎶", label:"Dance",       dur:4.0 },
   wow:    { key:6, icon:"😮", label:"Wow",         dur:1.8 },
-  hi5:    { icon:"🙌", label:"High five", dur:1.4, hidden:true }
+  hi5:    { icon:"🙌", label:"High five", dur:1.4, hidden:true },
+  throw:  { icon:"", label:"Throw", dur:0.45, hidden:true, nobubble:true }
 };
 const EMOTE_BY_KEY = {}; Object.keys(EMOTES).forEach(k => EMOTE_BY_KEY[EMOTES[k].key] = k);
 const EMOTE_MAT = {};
@@ -2314,6 +2329,7 @@ const EMOTE_ANIM = {
     a.parts.armR.rotation.z = 1.3 + Math.sin(t*12)*0.8; a.parts.armL.rotation.z = -(1.3 + Math.cos(t*12)*0.8);
     a.parts.legL.rotation.x = Math.sin(t*12)*0.3; a.parts.legR.rotation.x = -Math.sin(t*12)*0.3;
   },
+  throw(a, t){ const k = Math.min(1, t/0.45); a.parts.armR.rotation.x = k < 0.35 ? 0.9*(k/0.35) : 0.9 - 3.0*((k - 0.35)/0.65); },
   hi5(a, t){
     const up = Math.min(1, t/0.25), hit = t > 0.3 && t < 0.55 ? Math.sin((t - 0.3)/0.25*Math.PI) : 0;
     a.parts.armR.rotation.x = -2.5*up; a.parts.armR.rotation.z = -0.3*up;
@@ -2325,9 +2341,11 @@ function startEmote(a, type, mine, face){
   if (!a || !EMOTES[type]) return;
   endEmote(a);
   a.emote = { type, t0:performance.now(), dur:EMOTES[type].dur, mine:!!mine, face:(face == null ? null : face) };
-  a.bubble = new THREE.Sprite(emoteMat(type));
-  a.bubble.position.y = a.label ? 3.2 : 2.85; a.bubble.renderOrder = 11; a.bubble.scale.set(0.01, 0.01, 1);
-  a.root.add(a.bubble);
+  if (!EMOTES[type].nobubble){
+    a.bubble = new THREE.Sprite(emoteMat(type));
+    a.bubble.position.y = a.label ? 3.2 : 2.85; a.bubble.renderOrder = 11; a.bubble.scale.set(0.01, 0.01, 1);
+    a.root.add(a.bubble);
+  }
 }
 function endEmote(a){
   if (a.bubble){ a.root.remove(a.bubble); a.bubble = null; }
@@ -2413,7 +2431,7 @@ const NET = {
     } finally { clearTimeout(to); }
   },
   rowForMe(){
-    return { x:+S.x.toFixed(2), z:+S.z.toFixed(2), ry:+S.ry.toFixed(2), stamps:S.stamps, emote:S.emoteStr || null };
+    return { x:+S.x.toFixed(2), z:+S.z.toFixed(2), ry:+S.ry.toFixed(2), stamps:S.stamps, emote:S.emoteStr || null, game:dgStr() };
   }
 };
 async function netCreateRoom(code, gallery){
@@ -2453,7 +2471,7 @@ function netTick(now){
   // Pull everyone who changed since last time
   if (!NET.busyPoll && now - NET.lastPoll > CFG.pollEvery){
     NET.busyPoll = true; NET.lastPoll = now;
-    const cols = "id,name,look,x,z,ry,stamps,is_teacher,kicked,emote,updated_at" + (S.role === "teacher" ? ",reflection" : "");
+    const cols = "id,name,look,x,z,ry,stamps,is_teacher,kicked,emote,game,updated_at" + (S.role === "teacher" ? ",reflection" : "");
     let q = "museum_players?room=eq." + S.code + "&select=" + cols + "&order=updated_at.asc";
     if (NET.since) q += "&updated_at=gt." + encodeURIComponent(new Date(NET.since - 2000).toISOString());
     NET.api("GET", q).then(rows => {
@@ -2498,6 +2516,7 @@ function applyRow(r, t){
   }
   o.tx = r.x; o.tz = r.z; o.try = r.ry; o.stamps = r.stamps || 0; o.teacher = !!r.is_teacher;
   if (r.reflection !== undefined) o.reflection = parseRefl(r.reflection);
+  if (r.game !== undefined) dgApplyRow(o, r, isNew);
   if (r.emote && r.emote !== o.emoteStr){ o.emoteStr = r.emote; playRemoteEmote(o, r.emote); }
   o.ts = t; o.heard = performance.now();
   if (isNew || S.role === "teacher") refreshHost();
@@ -2508,6 +2527,10 @@ function applyRoom(r){
     toast("Your teacher moved the tour to " + G.where + ".", 3500);
   }
   if ((r.show || "") !== (S.showStr || "")){ S.showStr = r.show || ""; S.show = parseShow(S.showStr); }
+  if (G.game){
+    if ((S.showStr || "").indexOf("dodge:") === 0) dgOnRoom(dgParse(S.showStr.slice(6)));
+    else if (DG.state !== "idle") dgReset();
+  }
   if (r.ended){ endScreen("The tour is over", "Thanks for visiting! You collected " + countStamps() + " of " + EX.length + " stamps."); return; }
   if (!!r.frozen !== S.frozen){
     S.frozen = !!r.frozen; $("frozen").classList.toggle("hidden", !S.frozen); renderEmoteBar();
@@ -2558,7 +2581,7 @@ function startBots(){
 function botTick(dt){
   bots.forEach(b => {
     const o = b.o;
-    if (S.frozen || SHELTER){ return; }
+    if (S.frozen || SHELTER || G.game){ return; }
     if (b.goal && (b.t = (b.t || 0) + dt) > 14){ b.goal = null; b.ex = null; b.wait = 1; }
     if (b.goal){
       const dx = b.goal[0] - o.tx, dz = b.goal[1] - o.tz, d = Math.hypot(dx, dz);
@@ -2631,6 +2654,7 @@ function updateMe(dt){
     const mx = sy*fz + cy*fx, mz = cy*fz - sy*fx;
     const sp = (keys.ShiftLeft || keys.ShiftRight ? 5.2 : 3.4) * dt;
     S.x += mx*sp; S.z += mz*sp; resolveCollisions(S);
+    if (G.game && S.role !== "teacher") dgClamp(S, DG.me.t, DG.me.out);
     const target = Math.atan2(mx, mz);
     let d = target - S.ry; while (d > Math.PI) d -= Math.PI*2; while (d < -Math.PI) d += Math.PI*2;
     S.ry += d * Math.min(1, dt*12);
@@ -2698,6 +2722,7 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyE" && S.inGame && S.near && !S.modalOpen && !(S.frozen && S.role === "student")) openExhibit(S.near);
   if (e.code === "Escape" && S.modalOpen) closeModal();
   if (e.code === "KeyF" && S.inGame) triggerHi5();
+  if (e.code === "Space" && S.inGame && G.game){ e.preventDefault(); dgThrow(); }
   const dm = /^(Digit|Numpad)([1-6])$/.exec(e.code);
   if (dm && S.inGame) triggerEmote(EMOTE_BY_KEY[dm[2]]);
   if (S.inGame && e.code.indexOf("Arrow") === 0) e.preventDefault();
@@ -2728,7 +2753,7 @@ function renderStamps(popIdx){
     if (S.stamps & ex.m) openExhibit(ex);
     else toast("Find exhibit " + ex.n + " (" + ex.title + ") in the museum to earn this stamp.");
   });
-  $("reflectBtn").classList.toggle("hidden", (S.stamps & ALL) !== ALL || S.role === "teacher");
+  $("reflectBtn").classList.toggle("hidden", !EX.length || (S.stamps & ALL) !== ALL || S.role === "teacher");
   $("reflectBtn").textContent = S.reflection[G.id] ? "Edit final answer" : "Final question";
 }
 function openModal(html){
@@ -2850,6 +2875,20 @@ function refreshHost(){
   $("rt-count").textContent = (students.length + 1);
   if (S.role !== "teacher") return;
   students.sort((a, b) => a[1].name.localeCompare(b[1].name));
+  if (G.game){
+    const gs = (o) => o.game || {};
+    const sig2 = "game#" + DG.round + DG.state + "#" + students.map(([id, o]) => id + ":" + o.name + ":" + gs(o).t + gs(o).o + ":" + (gs(o).h || 0) + ":" + (gs(o).q || 0)).join("|");
+    if (sig2 === refreshHost.sig) return;
+    refreshHost.sig = sig2;
+    const c = dgCounts();
+    $("h-count").textContent = DG.state === "idle" ? students.length + " students · no round yet" : "Red " + c.r + " in, " + c.rOut + " out · Blue " + c.b + " in, " + c.bOut + " out";
+    $("h-list").innerHTML = students.length ? '<div class="st" style="font-size:12px;color:var(--muted)"><span class="nm" style="font-weight:400">Name</span><span>Team</span><span style="width:34px;text-align:center">Hits</span><span style="width:46px;text-align:center">Right</span></div>' + students.map(([id, o]) => {
+      const g = gs(o), chip = g.t ? '<span class="tchip" style="background:' + (g.t === "r" ? "#d64545" : "#3f6fd6") + (g.o ? ';opacity:.45' : '') + '">' + (g.t === "r" ? "R" : "B") + (g.o ? " out" : "") + "</span>" : '<span class="tchip" style="background:#999">–</span>';
+      return '<div class="st"><span class="nm">' + esc(o.name) + "</span>" + chip + '<span style="width:34px;text-align:center">' + (g.h || 0) + '</span><span style="width:46px;text-align:center">' + (g.q || 0) + '</span><button class="rm" data-id="' + esc(id) + '">Remove</button></div>';
+    }).join("") : '<p style="color:var(--muted);font-size:14px;text-align:center;padding:20px 8px">Waiting for students to join…</p>';
+    $("h-list").querySelectorAll(".rm").forEach(b => b.onclick = () => removeStudent(b.dataset.id));
+    return;
+  }
   // Only redraw when something visible changed, so buttons don't jump while students walk
   const hasR = (o) => !!(o.reflection && o.reflection[G.id]);
   const sig = G.id + "#" + students.map(([id, o]) => id + ":" + o.name + ":" + o.stamps + ":" + (hasR(o) ? 1 : 0)).join("|");
@@ -2914,6 +2953,9 @@ $("h-storm").onclick = () => { setShow(Date.now() + NET.skew); toast("The storm 
 $("h-after").onclick = () => setShow(Date.now() + NET.skew - 119000);
 $("h-reset").onclick = () => { setShow(null); toast("The street is back to the morning of September 8."); };
 $("snd").onclick = () => { AUD.on = !AUD.on; $("snd").textContent = "Sound: " + (AUD.on ? "on" : "off"); audioInit(); $("snd").blur(); };
+$("throwBtn").onclick = () => { dgThrow(); $("throwBtn").blur(); };
+$("h-round").onclick = () => dgStartRound();
+$("h-endround").onclick = () => { if (DG.state === "play") dgEndRound(null); else toast("No round is running."); };
 $("h-hide").onclick = () => { const h = $("host"); h.classList.toggle("collapsed"); $("h-hide").textContent = h.classList.contains("collapsed") ? "‹" : "›"; };
 
 /* ================= CHARACTER CREATOR ================= */
@@ -3018,6 +3060,344 @@ function enterMuseum(){
   refreshHost();
 }
 
+/* ================= REVIEW DODGEBALL ================= */
+const DG_EXTRA = [
+  ["Which region has the least rainfall and the highest elevations?", ["Mountains and Basins", "Coastal Plains", "Great Plains", "North Central Plains"]],
+  ["Wichita Falls is in which region of Texas?", ["North Central Plains", "Great Plains", "Coastal Plains", "Mountains and Basins"]],
+  ["How did Gulf tribes like the Karankawa get their food?", ["They moved along the coast and islands to fish, hunt, and gather", "They farmed corn, beans, and squash", "They followed the buffalo herds", "They traded only with Spanish missions"]],
+  ["Why did Plains tribes like the Comanche move from place to place?", ["They followed the buffalo herds", "They were escaping floods", "They were looking for gold", "They farmed new fields every season"]],
+  ["Why is Cabeza de Vaca's account important?", ["It is the first written record of Texas Native cultures", "It was the first map of the Texas coast", "It started the Mexican war for independence", "It founded the city of San Antonio"]],
+  ["What did Álvarez de Pineda do in 1519?", ["He was the first European to map the Texas coast", "He conquered the Aztec Empire", "He searched for the Seven Cities of Gold", "He founded the first East Texas mission"]],
+  ["What did the missionary Francisco Hidalgo do?", ["Wrote to French officials to pressure Spain into returning to East Texas", "Began the Grito de Dolores in 1810", "Founded Mission San José in 1720", "Mapped the Texas coast in 1519"]],
+  ["How did Miguel Hidalgo's Grito de Dolores change who ruled Texas?", ["It started Mexico's war for independence, which ended Spanish rule in 1821", "It made Texas an independent republic in 1836", "It gave Texas to France", "It made Texas part of the United States"]],
+  ["What does it mean that Mexico's empresario plan \"worked too well\"?", ["So many Anglos came that they outnumbered Tejanos and kept U.S. loyalties", "Too few settlers came to Texas", "The Comanche joined the colonies", "Spain took Texas back"]],
+  ["What was the Fredonian Rebellion?", ["Haden Edwards declared an independent republic near Nacogdoches in 1826", "Texans fought Mexican troops at Anahuac", "Stephen F. Austin was jailed in Mexico City", "Lamar's war against the Cherokee"]],
+  ["What did the Mier y Terán Report warn Mexico about?", ["U.S. settlers outnumbered Tejanos and Mexican influence had weakened", "Native Americans had destroyed the Tejano towns", "All settlers were deeply loyal to Mexico", "Mexico should invite more U.S. settlers"]],
+  ["Why did the Turtle Bayou Resolutions claim loyalty to Santa Anna?", ["He was fighting the centralist government and claimed to support the Constitution of 1824", "He had paid the Texans to fight", "He was born in Texas", "He had promised Texas its independence"]],
+  ["What was the FIRST battle of the Texas Revolution?", ["Gonzales", "San Jacinto", "The Alamo", "Goliad"]],
+  ["What happened at Goliad in March 1836?", ["Santa Anna ordered Fannin's surrendered men executed", "Houston won in about 18 minutes", "The Declaration of Independence was signed", "Texans dared Mexico to \"Come and Take It\""]],
+  ["How did the Alamo help Texas win even though it was a defeat?", ["It delayed Santa Anna and inspired Texans to \"Remember the Alamo\"", "The defenders captured Santa Anna there", "Mexico surrendered at the Alamo", "It ended the war"]],
+  ["Where did Texans shout \"Remember the Alamo!\"?", ["San Jacinto", "Gonzales", "Goliad", "Anahuac"]],
+  ["Where was the Texas Declaration of Independence signed?", ["Washington-on-the-Brazos", "San Antonio", "Gonzales", "Nacogdoches"]],
+  ["What is a republic?", ["A government in which citizens elect representatives", "A government ruled by a king", "A government run by the army", "A colony ruled by Spain"]],
+  ["Who moved the capital to Austin and is called the \"Father of Texas Education\"?", ["Mirabeau B. Lamar", "Sam Houston", "Stephen F. Austin", "William B. Travis"]],
+  ["Which president negotiated a peace treaty with the Cherokee?", ["Sam Houston", "Mirabeau B. Lamar", "Santa Anna", "Stephen F. Austin"]],
+  ["Which president started the Cherokee War of 1839?", ["Mirabeau B. Lamar", "Sam Houston", "Santa Anna", "Anson Jones"]],
+  ["What border did the Treaty of Guadalupe Hidalgo set?", ["The Rio Grande", "The Nueces River", "The Red River", "The Sabine River"]],
+  ["In what year was San Antonio founded?", ["1718", "1519", "1821", "1845"]],
+  ["In what year did Texas become the 28th state?", ["1845", "1836", "1821", "1848"]],
+  ["In what year did Mexico win its independence from Spain?", ["1821", "1810", "1836", "1718"]],
+  ["Why did Congress use a joint resolution to annex Texas?", ["The annexation treaty failed in the U.S. Senate in 1844", "Mexico asked Congress to do it", "Texas voters rejected annexation", "Sam Houston refused to sign a treaty"]]
+];
+const DG_QS = EX_REVIEW.map(e => ({ p:e.q.prompt, a:e.q.a, c:e.q.c })).concat(DG_EXTRA.map(([p, a]) => ({ p, a, c:0 })));
+const DG = { balls:[], seq:0, lastThrow:0, round:0, state:"idle", winner:null, tm:{}, me:{ t:null, out:0, hits:0, qs:0, th:null, hb:null },
+  need:3, got:0, pool:[], reopen:0, lastWinCheck:0, lastCap:0, board:null, boardKey:"" };
+const DG_SPEED = 10, DG_HIT = 0.75, DG_COOL = 1100;
+const DG_COLOR = { r:0xd64545, b:0x3f6fd6 };
+const dgBallGeo = new THREE.SphereGeometry(0.33, 14, 10);
+const dgBallMat = { r:new THREE.MeshLambertMaterial({ color:DG_COLOR.r, emissive:0x3a0a0a }), b:new THREE.MeshLambertMaterial({ color:DG_COLOR.b, emissive:0x0a1a3a }) };
+const dgRingGeo = new THREE.RingGeometry(0.5, 0.68, 24);
+const dgRingMat = { r:new THREE.MeshBasicMaterial({ color:DG_COLOR.r, transparent:true, opacity:0.85, depthWrite:false }), b:new THREE.MeshBasicMaterial({ color:DG_COLOR.b, transparent:true, opacity:0.85, depthWrite:false }), out:new THREE.MeshBasicMaterial({ color:0x888888, transparent:true, opacity:0.6, depthWrite:false }) };
+const teamName = (t) => t === "r" ? "RED" : "BLUE";
+function dgStr(){ const m = DG.me; return G && G.game ? JSON.stringify({ t:m.t, o:m.out, h:m.hits, q:m.qs, th:m.th, hb:m.hb, rd:DG.round }) : null; }
+function dgParse(v){ if (!v) return null; try{ return typeof v === "object" ? v : JSON.parse(v); }catch(e){ return null; } }
+function dgHalf(t){ return t === "r" ? [0.8, 17.4] : [-17.4, -0.8]; }
+function dgJail(t){ return t === "r" ? [1.8, 16.8] : [-16.8, -1.8]; }
+function dgSpot(t, jail){
+  if (jail){ const [z0, z1] = dgJail(t); return { x:14 + Math.random()*2.6, z:z0 + Math.random()*(z1 - z0) }; }
+  const [z0, z1] = dgHalf(t); return { x:(Math.random() - 0.5)*18, z:z0 + 2 + Math.random()*(z1 - z0 - 4) };
+}
+function dgClamp(p, t, out){
+  if (!G.game || !t || DG.state !== "play") return;
+  if (out){ const [z0, z1] = dgJail(t); p.x = Math.max(13.6, Math.min(17.0, p.x)); p.z = Math.max(z0, Math.min(z1, p.z)); }
+  else { const [z0, z1] = dgHalf(t); p.x = Math.max(-11.6, Math.min(11.6, p.x)); p.z = Math.max(z0, Math.min(z1, p.z)); }
+}
+function dgCounts(){
+  const c = { r:0, b:0, rOut:0, bOut:0 };
+  const add = (t, out) => { if (t !== "r" && t !== "b") return; if (out) c[t + "Out"]++; else c[t]++; };
+  if (S.role !== "teacher") add(DG.me.t, DG.me.out);
+  S.others.forEach(o => { if (o.a && o.game) add(o.game.t, o.game.o); });
+  return c;
+}
+function dgAutoTeam(){
+  const c = dgCounts(); const r = c.r + c.rOut, b = c.b + c.bOut;
+  return r <= b ? "r" : "b";
+}
+function dgReset(){
+  DG.balls.forEach(b => scene.remove(b.m)); DG.balls = [];
+  DG.round = 0; DG.state = "idle"; DG.winner = null; DG.tm = {};
+  Object.assign(DG.me, { t:null, out:0, th:null, hb:null }); DG.got = 0;
+  S.others.forEach(o => { if (o.a && o.a.dgRing) o.a.dgRing.visible = false; });
+  if (S.me && S.me.dgRing) S.me.dgRing.visible = false;
+}
+function dgOnRoom(g){
+  if (!g) return;
+  if (g.r !== DG.round){
+    DG.round = g.r; DG.tm = g.tm || {};
+    DG.balls.forEach(b => scene.remove(b.m)); DG.balls = [];
+    if (S.role !== "teacher"){
+      DG.me.t = DG.tm[S.id] || dgAutoTeam(); DG.me.out = 0; DG.me.hb = null; DG.got = 0;
+      const sp = dgSpot(DG.me.t); S.x = sp.x; S.z = sp.z; S.ry = DG.me.t === "r" ? Math.PI : 0; S.camYaw = S.ry; S.camDist = 6.2;
+      if (S.modalOpen && $("m-sheet").querySelector("#dg-q")) closeModal();
+      toast("Round " + g.r + "! You're on the " + teamName(DG.me.t) + " team. Press Space to throw.", 4000);
+      NET.dirty = true; NET.lastSend = -1e9;
+    }
+    bots.forEach(b => { const t = DG.tm[b.id] || (bots.indexOf(b) % 2 ? "b" : "r"); b.o.game = { t, o:0, h:0, q:0 }; const sp = dgSpot(t); b.o.x = b.o.tx = sp.x; b.o.z = b.o.tz = sp.z; b.goal = null; b.dg = { next:1 + Math.random()*3, outAt:0 }; });
+  }
+  DG.state = g.s; DG.winner = g.w || null;
+  if (g.s !== "play" && S.modalOpen && $("m-sheet").querySelector("#dg-q")) closeModal();
+}
+function dgSetGame(g){
+  dgOnRoom(g);
+  S.showStr = "dodge:" + JSON.stringify(g); S.show = null;
+  netRoom({ show:S.showStr });
+  refreshHost.sig = null; refreshHost();
+}
+function dgStartRound(){
+  const ids = [];
+  S.others.forEach((o, id) => { if (o.a && !o.teacher) ids.push(id); });
+  if (!ids.length){ toast("Wait for students to join first."); return; }
+  ids.sort(() => Math.random() - 0.5);
+  const tm = {}; ids.forEach((id, i) => tm[id] = i % 2 ? "b" : "r");
+  dgSetGame({ r:DG.round + 1, s:"play", tm });
+  toast("Round " + DG.round + " started!");
+}
+function dgEndRound(winner){
+  if (DG.state !== "play") return;
+  dgSetGame({ r:DG.round, s:"over", tm:DG.tm, w:winner || null });
+}
+function dgSpawnBall(id, owner, team, x, z, dx, dz, t0){
+  if (DG.balls.some(b => b.id === id)) return;
+  const m = new THREE.Mesh(dgBallGeo, dgBallMat[team] || dgBallMat.r);
+  m.position.set(x, 1.3, z); scene.add(m);
+  DG.balls.push({ id, owner, team, x0:x, z0:z, dx, dz, t0, m, round:DG.round, dead:false });
+}
+function dgThrow(){
+  if (!S.inGame || !G.game || DG.state !== "play" || !DG.me.t || DG.me.out || S.modalOpen || S.role === "teacher") return;
+  if (S.frozen){ toast("The room is frozen."); return; }
+  const now = performance.now(); if (now - DG.lastThrow < DG_COOL) return;
+  DG.lastThrow = now;
+  const dx = Math.sin(S.camYaw), dz = Math.cos(S.camYaw);
+  S.ry = S.camYaw;
+  const x = S.x + dx*0.8, z = S.z + dz*0.8, at = Date.now() + NET.skew;
+  DG.seq++;
+  DG.me.th = [DG.seq, +x.toFixed(2), +z.toFixed(2), +dx.toFixed(3), +dz.toFixed(3), Math.round(at)];
+  dgSpawnBall(S.id + ":" + DG.seq, S.id, DG.me.t, x, z, dx, dz, at);
+  startEmote(S.me, "throw", false);
+  NET.dirty = true; NET.lastSend = -1e9;
+}
+function dgApplyRow(o, r, isNew){
+  const g = dgParse(r.game);
+  const prev = o.game;
+  o.game = g;
+  if (!g || !G.game) return;
+  // A new throw from this player
+  if (g.th && (!prev || !prev.th || prev.th[0] !== g.th[0]) && !isNew && g.rd === DG.round){
+    const th = g.th, age = Date.now() + NET.skew - th[5];
+    if (age < 5000) dgSpawnBall(r.id + ":" + th[0], r.id, g.t, th[1], th[2], th[3], th[4], th[5]);
+    if (o.a) startEmote(o.a, "throw", false);
+  }
+  // This player just got hit: remove the ball and credit the thrower
+  if (g.o && g.hb && (!prev || prev.hb !== g.hb)){
+    const b = DG.balls.find(b => b.id === g.hb); if (b) b.dead = true;
+    const owner = String(g.hb).split(":")[0];
+    if (owner === S.id && !isNew){ DG.me.hits++; NET.dirty = true; toast("You hit " + o.name + "!"); }
+  }
+}
+function dgOut(ball){
+  const me = DG.me;
+  me.out = 1; me.hb = ball.id; ball.dead = true; DG.got = 0;
+  const sp = dgSpot(me.t, true); S.x = sp.x; S.z = sp.z; S.ry = -Math.PI/2; S.camYaw = -Math.PI/2;
+  const by = ball.owner === S.id ? "yourself" : ((S.others.get(ball.owner) || {}).name || "someone");
+  DG.hitBy = by;
+  NET.dirty = true; NET.lastSend = -1e9;
+  DG.reopen = performance.now() + 900;
+}
+function dgNextQ(){
+  if (!DG.pool.length) DG.pool = DG_QS.map((q, i) => i).sort(() => Math.random() - 0.5);
+  return DG_QS[DG.pool.pop()];
+}
+function dgOpenQuestion(){
+  if (!DG.me.out || DG.state !== "play") return;
+  const q = dgNextQ(), order = q.a.map((t, k) => k).sort(() => Math.random() - 0.5);
+  let html = '<div class="head"><p class="eyebrow">Hit by ' + esc(DG.hitBy || "a ball") + ' · ' + DG.got + ' of ' + DG.need + ' correct</p><h2 class="display">Answer to get back in</h2></div><div class="body" id="dg-q">';
+  html += '<div class="q" style="margin-top:0;border-top:0;padding-top:0"><div class="prompt">' + esc(q.p) + "</div>";
+  html += order.map(k => '<button class="ans" data-k="' + k + '">' + esc(q.a[k]) + "</button>").join("");
+  html += '<div class="fb" id="dg-fb"></div></div></div>';
+  openModal(html);
+  $("m-sheet").querySelectorAll(".ans").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    $("m-sheet").querySelectorAll(".ans").forEach(x => { x.disabled = true; if (+x.dataset.k === q.c) x.classList.add("right"); });
+    if (k === q.c){
+      DG.got++; DG.me.qs++; NET.dirty = true;
+      if (DG.got >= DG.need){
+        $("dg-fb").textContent = "Correct! You're back in!";
+        setTimeout(() => {
+          DG.me.out = 0; DG.me.hb = null; DG.got = 0;
+          const sp = dgSpot(DG.me.t); S.x = sp.x; S.z = sp.z; S.ry = DG.me.t === "r" ? Math.PI : 0; S.camYaw = S.ry;
+          closeModal(); NET.dirty = true; NET.lastSend = -1e9; toast("You're back in the game!");
+        }, 900);
+      } else { $("dg-fb").textContent = "Correct! " + (DG.need - DG.got) + " more to go."; setTimeout(dgOpenQuestion, 900); }
+    } else {
+      b.classList.add("wrong");
+      $("dg-fb").textContent = "Not quite. The right answer is highlighted. Here comes another question.";
+      setTimeout(dgOpenQuestion, 2200);
+    }
+  });
+}
+function dgRing(a, t, out){
+  if (!a) return;
+  if (!a.dgRing){ a.dgRing = new THREE.Mesh(dgRingGeo, dgRingMat.r); a.dgRing.rotation.x = -Math.PI/2; a.dgRing.position.y = 0.03; a.root.add(a.dgRing); }
+  a.dgRing.visible = !!t && G.game;
+  if (t) a.dgRing.material = out ? dgRingMat.out : dgRingMat[t];
+}
+function dgBotTick(dt){
+  if (DG.state !== "play" || S.frozen) return;
+  const now = performance.now();
+  bots.forEach(b => {
+    const o = b.o, g = o.game; if (!g) return;
+    b.dg = b.dg || { next:2, outAt:0 };
+    if (g.o){ if (now - b.dg.outAt > 9000){ g.o = 0; g.q += 3; const sp = dgSpot(g.t); o.x = o.tx = sp.x; o.z = o.tz = sp.z; refreshHost(); } return; }
+    if (!b.goal || Math.hypot(b.goal[0] - o.tx, b.goal[1] - o.tz) < 0.3){ const sp = dgSpot(g.t); b.goal = [sp.x, sp.z]; }
+    const dx = b.goal[0] - o.tx, dz = b.goal[1] - o.tz, d = Math.hypot(dx, dz) || 1, sp = 2.6*dt;
+    o.tx += dx/d*sp; o.tz += dz/d*sp; o.try = Math.atan2(dx, dz);
+    if ((b.dg.next -= dt) <= 0){
+      b.dg.next = 2 + Math.random()*3;
+      const enemies = [];
+      if (DG.me.t && DG.me.t !== g.t && !DG.me.out && S.role !== "teacher") enemies.push([S.x, S.z]);
+      bots.forEach(x => { if (x.o.game && x.o.game.t !== g.t && !x.o.game.o) enemies.push([x.o.tx, x.o.tz]); });
+      if (!enemies.length) return;
+      const e = enemies[Math.floor(Math.random()*enemies.length)];
+      const a = Math.atan2(e[0] - o.tx, e[1] - o.tz) + (Math.random() - 0.5)*0.35;
+      o.try = a; startEmote(o.a, "throw", false);
+      b.seq = (b.seq || 0) + 1;
+      dgSpawnBall(b.id + ":" + b.seq, b.id, g.t, o.tx + Math.sin(a)*0.8, o.tz + Math.cos(a)*0.8, Math.sin(a), Math.cos(a), Date.now() + NET.skew);
+    }
+  });
+}
+function dgTick(dt){
+  const now = Date.now() + NET.skew, pnow = performance.now();
+  // Balls
+  for (let i = DG.balls.length - 1; i >= 0; i--){
+    const b = DG.balls[i], d = DG_SPEED*Math.max(0, now - b.t0)/1000;
+    b.x = b.x0 + b.dx*d; b.z = b.z0 + b.dz*d;
+    if (b.dead || d > 45 || Math.abs(b.x) > RX || Math.abs(b.z) > RZ || b.round !== DG.round){ scene.remove(b.m); DG.balls.splice(i, 1); continue; }
+    b.m.position.set(b.x, 1.3 - Math.max(0, d - 30)*0.05, b.z); b.m.rotation.x += dt*8;
+    if (DG.state !== "play") continue;
+    // Me
+    if (S.role !== "teacher" && DG.me.t && !DG.me.out && b.team !== DG.me.t && Math.hypot(b.x - S.x, b.z - S.z) < DG_HIT) dgOut(b);
+    // Practice students (preview mode)
+    if (S.mode === "demo") bots.forEach(bt => {
+      const g = bt.o.game; if (b.dead || !g || g.o || g.t === b.team) return;
+      if (Math.hypot(b.x - bt.o.tx, b.z - bt.o.tz) < DG_HIT){
+        g.o = 1; b.dead = true; bt.dg = bt.dg || {}; bt.dg.outAt = pnow;
+        const sp = dgSpot(g.t, true); bt.o.x = bt.o.tx = sp.x; bt.o.z = bt.o.tz = sp.z; bt.goal = null;
+        if (b.owner === S.id){ DG.me.hits++; toast("You hit " + bt.o.name + "!"); }
+        else { const ob = bots.find(x => x.id === b.owner); if (ob && ob.o.game) ob.o.game.h++; }
+        refreshHost();
+      }
+    });
+  }
+  if (S.mode === "demo") dgBotTick(dt);
+  // Rings
+  if (S.me) dgRing(S.me, S.role === "teacher" ? null : DG.me.t, DG.me.out);
+  S.others.forEach(o => { if (o.a) dgRing(o.a, o.game && o.game.t, o.game && o.game.o); });
+  // Out: keep the questions open
+  if (DG.me.out && DG.state === "play" && !S.modalOpen && pnow > DG.reopen){ DG.reopen = pnow + 1500; dgOpenQuestion(); }
+  // Win check (the teacher's screen decides)
+  if ((S.role === "teacher" || S.mode === "demo") && DG.state === "play" && pnow - DG.lastWinCheck > 1000){
+    DG.lastWinCheck = pnow;
+    const c = dgCounts();
+    if (c.r + c.rOut > 0 && c.b + c.bOut > 0){
+      if (c.r === 0 && c.b > 0) (S.role === "teacher" ? dgEndRound("b") : dgOnRoom({ r:DG.round, s:"over", tm:DG.tm, w:"b" }));
+      else if (c.b === 0 && c.r > 0) (S.role === "teacher" ? dgEndRound("r") : dgOnRoom({ r:DG.round, s:"over", tm:DG.tm, w:"r" }));
+    }
+    refreshHost();
+  }
+  // Practice round in preview mode for students
+  if (S.mode === "demo" && S.role === "student" && S.inGame && DG.state === "idle" && !DG.demoStarted){ DG.demoStarted = true; setTimeout(() => dgOnRoom({ r:1, s:"play", tm:{} }), 1500); }
+  if (S.mode === "demo" && S.role === "student" && DG.state === "over" && !DG.demoNext){ DG.demoNext = true; setTimeout(() => { DG.demoNext = false; dgOnRoom({ r:DG.round + 1, s:"play", tm:{} }); }, 5000); }
+  // Status bar and scoreboard
+  if (pnow - DG.lastCap > 400 && S.inGame){
+    DG.lastCap = pnow;
+    const c = dgCounts(), cap = $("caption");
+    let when = "", text = "";
+    if (DG.state === "idle"){ when = "Review Dodgeball"; text = S.role === "teacher" ? "When everyone is here, press Start new round in your panel." : "Waiting for your teacher to start the round. Warm up!"; }
+    else if (DG.state === "over"){ when = "Round " + DG.round + " over"; text = DG.winner ? teamName(DG.winner) + " TEAM WINS!" : "Your teacher ended the round."; }
+    else {
+      when = "Round " + DG.round + " · Red " + c.r + " in · Blue " + c.b + " in";
+      text = S.role === "teacher" ? "Players who get hit answer 3 review questions to get back in." : DG.me.out ? "You're out. Answer " + (DG.need - DG.got) + " more question" + (DG.need - DG.got === 1 ? "" : "s") + " to get back in." : "You're " + teamName(DG.me.t) + ". Aim with the arrow keys, press Space to throw. Hits: " + DG.me.hits;
+    }
+    const k = when + text;
+    if (cap.dataset.k !== k){ cap.dataset.k = k; cap.innerHTML = '<div class="when">' + esc(when) + "</div>" + esc(text); }
+    cap.classList.remove("hidden");
+    $("throwBtn").classList.toggle("hidden", !(DG.state === "play" && DG.me.t && !DG.me.out && S.role !== "teacher"));
+    const bk = DG.round + ":" + c.r + ":" + c.b + ":" + DG.state;
+    if (DG.board && bk !== DG.boardKey){ DG.boardKey = bk; DG.board.draw(c); }
+  }
+}
+function buildGym(){
+  const ft = canvasTex(1024, 1024, (g, W, H) => {
+    const px = (x) => (x + RX)/(2*RX)*W, pz = (z) => (z + RZ)/(2*RZ)*H;
+    for (let i = 0; i < 64; i++){ g.fillStyle = ["#d9b98a", "#d2b080", "#dcbf92", "#cfa977"][i % 4]; g.fillRect(0, i*H/64, W, H/64 + 1); }
+    for (let i = 0; i < 500; i++){ g.fillStyle = "rgba(120,80,40,.10)"; g.fillRect((i*197) % W, Math.floor((i*37) % 64)*(H/64), 2, H/64); }
+    g.fillStyle = "rgba(214,69,69,.20)"; g.fillRect(px(-12), pz(0), px(12) - px(-12), pz(18) - pz(0));
+    g.fillStyle = "rgba(63,111,214,.20)"; g.fillRect(px(-12), pz(-18), px(12) - px(-12), pz(0) - pz(-18));
+    g.strokeStyle = "#1d1a16"; g.lineWidth = 6; g.strokeRect(px(-12), pz(-18), px(12) - px(-12), pz(18) - pz(-18));
+    g.lineWidth = 10; g.beginPath(); g.moveTo(px(-12), pz(0)); g.lineTo(px(12), pz(0)); g.stroke();
+    g.lineWidth = 6; g.beginPath(); g.arc(px(0), pz(0), px(3) - px(0), 0, 7); g.stroke();
+    g.font = "bold 110px " + SANS; g.textAlign = "center";
+    g.fillStyle = "rgba(214,69,69,.55)"; g.fillText("RED", px(0), pz(11));
+    g.save(); g.translate(px(0), pz(-11)); g.rotate(Math.PI); g.fillStyle = "rgba(63,111,214,.55)"; g.fillText("BLUE", 0, 0); g.restore();
+    [[1.8, 16.8, "#d64545"], [-16.8, -1.8, "#3f6fd6"]].forEach(([z0, z1, c]) => {
+      g.fillStyle = c + "33"; g.fillRect(px(13.4), pz(z0), px(17.3) - px(13.4), pz(z1) - pz(z0));
+      g.strokeStyle = c; g.lineWidth = 5; g.setLineDash([16, 10]); g.strokeRect(px(13.4), pz(z0), px(17.3) - px(13.4), pz(z1) - pz(z0)); g.setLineDash([]);
+      g.save(); g.translate(px(15.35), pz((z0 + z1)/2)); g.rotate(-Math.PI/2); g.fillStyle = "#1d1a16";
+      g.font = "bold 36px " + SANS; g.fillText("OUT ZONE", 0, -8); g.font = "22px " + SANS; g.fillText("Answer 3 questions to get back in", 0, 24); g.restore();
+    });
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), new THREE.MeshBasicMaterial({ map:ft, color:0xe6e6e6 }));
+  floor.rotation.x = -Math.PI/2; BUILD.add(floor);
+  const wallM = mat(0xd5dbe1), pad = mat(0x2f4f86), trim = mat(0xc9a24a);
+  [{ x:0, z:-RZ, ry:0, len:RX*2 }, { x:0, z:RZ, ry:Math.PI, len:RX*2 }, { x:-RX, z:0, ry:Math.PI/2, len:RZ*2 }, { x:RX, z:0, ry:-Math.PI/2, len:RZ*2 }].forEach(w => {
+    const g = new THREE.Group(); g.position.set(w.x, 0, w.z); g.rotation.y = w.ry; BUILD.add(g);
+    mesh(new THREE.PlaneGeometry(w.len, WALL_H), wallM, 0, WALL_H/2, 0, g);
+    mesh(box(w.len, 1.8, 0.2), pad, 0, 0.9, 0.1, g);
+    mesh(box(w.len, 0.12, 0.22), trim, 0, 1.86, 0.11, g);
+  });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RX*2, RZ*2), mat(0x3a3f45)); ceil.rotation.x = Math.PI/2; ceil.position.y = WALL_H; BUILD.add(ceil);
+  const lightM = new THREE.MeshBasicMaterial({ color:0xfff8e8 });
+  for (let x = -12; x <= 12; x += 8) for (let z = -15; z <= 15; z += 6) mesh(box(2.6, 0.1, 1.2), lightM, x, WALL_H - 0.05, z);
+  // Team banners and hoops at each end
+  [["r", RZ, Math.PI, "#d64545", "RED TEAM"], ["b", -RZ, 0, "#3f6fd6", "BLUE TEAM"]].forEach(([t, z, ry, col, txt]) => {
+    const bt = canvasTex(512, 128, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); g.fillStyle = "#ffffff"; g.font = "bold 72px " + SANS; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, w/2, h/2 + 4); });
+    const bm = mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshBasicMaterial({ map:bt }), 0, 6.6, z - Math.sign(z)*0.06); bm.rotation.y = ry;
+    const s = -Math.sign(z);
+    mesh(box(2.2, 1.3, 0.08), mat(0xf4f4f4), 0, 4.1, z + s*1.2); mesh(box(0.9, 0.6, 0.09), mat(0xd64545), 0, 3.9, z + s*1.18);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.03, 6, 18), mat(0xe2701e)); rim.rotation.x = Math.PI/2; rim.position.set(0, 3.55, z + s*1.6); BUILD.add(rim);
+    mesh(box(0.12, 0.12, 1.2), mat(0x6b6f74), 0, 4.1, z + s*0.6);
+  });
+  // Bleachers on the west wall (where the teacher stands)
+  for (let i = 0; i < 4; i++) mesh(box(0.9, 0.45*(4 - i), 30), mat(i % 2 ? 0x8a6a4a : 0x9a7854), -17.5 + i*0.9, 0.225*(4 - i), 0);
+  // Out-zone benches on the east wall
+  [9.3, -9.3].forEach(z => mesh(box(0.6, 0.45, 14), mat(0x8a6a4a), 17.3, 0.225, z));
+  // Scoreboard on the west wall
+  const sc = document.createElement("canvas"); sc.width = 512; sc.height = 256;
+  const st = new THREE.CanvasTexture(sc);
+  const sm = mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map:st }), -RX + 0.08, 5.4, 0); sm.rotation.y = Math.PI/2;
+  DG.board = { draw(c){
+    const g = sc.getContext("2d"); g.fillStyle = "#111"; g.fillRect(0, 0, 512, 256);
+    g.strokeStyle = "#c9a24a"; g.lineWidth = 6; g.strokeRect(6, 6, 500, 244);
+    g.textAlign = "center"; g.fillStyle = "#e2c477"; g.font = "bold 30px " + SANS;
+    g.fillText(DG.state === "idle" ? "REVIEW DODGEBALL" : "ROUND " + DG.round + (DG.state === "over" ? " · FINAL" : ""), 256, 50);
+    g.font = "bold 28px " + SANS; g.fillStyle = "#ff7b7b"; g.fillText("RED", 140, 100); g.fillStyle = "#86a8ff"; g.fillText("BLUE", 372, 100);
+    g.font = "bold 96px " + SANS; g.fillStyle = "#ff7b7b"; g.fillText(String(c.r), 140, 200); g.fillStyle = "#86a8ff"; g.fillText(String(c.b), 372, 200);
+    g.fillStyle = "#888"; g.font = "22px " + SANS; g.fillText("players still in", 256, 236);
+    st.needsUpdate = true;
+  } };
+  DG.board.draw({ r:0, b:0 });
+}
+
 /* ================= GALLERIES ================= */
 function setGallery(id){
   const g = GALLERIES[id] || GALLERIES.cotton;
@@ -3031,6 +3411,10 @@ function setGallery(id){
   }
   Object.keys(GALLERIES).forEach(k => { const o = GALLERIES[k]; if (o.root) o.root.visible = (o === g); });
   if (!g.storm) resetAtmosphere(); else { STORM.phase = null; SHELTER = false; }
+  if (!g.game) dgReset();
+  $("h-game").classList.toggle("hidden", !g.game);
+  $("passport").classList.toggle("hidden", !!g.game || S.role === "teacher");
+  if (!g.game) $("throwBtn").classList.add("hidden");
   $("h-show").classList.toggle("hidden", !g.storm); $("snd").classList.toggle("hidden", !g.storm);
   if (preview) preview.root.position.set(G.creator.at[0], 0, G.creator.at[1]);
 }
@@ -3071,6 +3455,7 @@ function loop(t){
     netTick(t);
   }
   if (G.storm) stormTick(dt);
+  if (G.game) dgTick(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
@@ -3085,7 +3470,7 @@ function boot(){
   requestAnimationFrame(loop);
   const q = new URLSearchParams(location.search).get("code");
   if (q) $("j-code").value = q.toUpperCase().slice(0, 4);
-  window.__museum = { STORM, showTime, get SHELTER(){ return SHELTER; }, NET, S, get EX(){ return EX; }, get G(){ return G; }, keys, CFG, applyRoom, openExhibit, bots, renderer, setGallery, moveToGallery };
+  window.__museum = { DG, dgSpawnBall, STORM, showTime, get SHELTER(){ return SHELTER; }, NET, S, get EX(){ return EX; }, get G(){ return G; }, keys, CFG, applyRoom, openExhibit, bots, renderer, setGallery, moveToGallery };
 }
 const fontsReady = (document.fonts && document.fonts.load)
   ? Promise.race([Promise.all([document.fonts.load("40px 'IM Fell English'"), document.fonts.load("40px 'Atkinson Hyperlegible'"), document.fonts.load("bold 40px 'Atkinson Hyperlegible'")]), new Promise(r => setTimeout(r, 2500))])
